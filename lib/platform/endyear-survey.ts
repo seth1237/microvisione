@@ -23,6 +23,12 @@ export type CompletionOption = (typeof COMPLETION_OPTIONS)[number]
 export const RESOLUTION_OPTIONS = ["yes", "partly", "no", "not_sure"] as const
 export type ResolutionOption = (typeof RESOLUTION_OPTIONS)[number]
 
+export const DELIVERY_TIME_OPTIONS = ["yes", "partly", "no"] as const
+export type DeliveryTimeOption = (typeof DELIVERY_TIME_OPTIONS)[number]
+
+export const GOODS_CONDITION_OPTIONS = ["good", "damaged", "incomplete", "mixed"] as const
+export type GoodsConditionOption = (typeof GOODS_CONDITION_OPTIONS)[number]
+
 export const INTERACTION_LABELS: Record<InteractionType, string> = {
   purchase: "Equipment purchase",
   installation: "Installation",
@@ -54,6 +60,19 @@ export const CONTACT_METHOD_LABELS: Record<ContactMethod, string> = {
   whatsapp: "WhatsApp",
 }
 
+export const DELIVERY_TIME_LABELS: Record<DeliveryTimeOption, string> = {
+  yes: "On time",
+  partly: "Some on time",
+  no: "Late",
+}
+
+export const GOODS_CONDITION_LABELS: Record<GoodsConditionOption, string> = {
+  good: "Good condition",
+  damaged: "Damaged",
+  incomplete: "Incomplete",
+  mixed: "Mixed",
+}
+
 export const SURVEY_LIVE_INBOXES = [
   "info@microvisione.com",
   "mohamed@microvisione.com",
@@ -75,6 +94,10 @@ export type BranchAnswers = {
   other_improve?: string
   unresolved?: string
   would_refer?: "yes" | "no"
+  client_name?: string
+  delivery_on_time?: DeliveryTimeOption
+  goods_condition?: GoodsConditionOption
+  interaction_types?: InteractionType[]
 }
 
 export type SurveyResponse = {
@@ -133,9 +156,12 @@ const FUNNEL_SCREEN_STEP: Record<string, number> = {
   interaction: 1,
   context: 2,
   overall: 3,
+  client: 2,
   rating: 4,
   completed: 4,
   resolved: 4,
+  ontime: 4,
+  condition: 4,
   comment: 5,
   refer: 6,
   submitted: 7,
@@ -155,23 +181,47 @@ function isInteraction(value: unknown): value is InteractionType {
   return INTERACTION_TYPES.includes(value as InteractionType)
 }
 
+export function selectedInteractionTypes(row: { interactionType?: InteractionType; branchAnswers?: BranchAnswers }) {
+  const listed = row.branchAnswers?.interaction_types
+  if (Array.isArray(listed) && listed.length) {
+    return INTERACTION_TYPES.filter((type) => listed.includes(type))
+  }
+  return isInteraction(row.interactionType) ? [row.interactionType] : []
+}
+
+export function parseInteractionTypes(input: Record<string, unknown>, branch: Record<string, unknown>) {
+  const fromList = Array.isArray(input.interactionTypes) ? input.interactionTypes : Array.isArray(branch.interaction_types) ? branch.interaction_types : []
+  const picked = INTERACTION_TYPES.filter((type) => fromList.includes(type))
+  if (picked.length) return picked
+  return isInteraction(input.interactionType) ? [input.interactionType] : []
+}
+
 export function parseSurveySubmission(body: unknown): { ok: true; data: SurveyInput } | { ok: false; message: string } {
   const input = (body && typeof body === "object" ? body : {}) as Record<string, unknown>
-  const interactionType = input.interactionType
-  if (!isInteraction(interactionType)) return { ok: false, message: "Select what this response is based on." }
+  const branch = (input.branchAnswers && typeof input.branchAnswers === "object" ? input.branchAnswers : {}) as Record<string, unknown>
+  const types = parseInteractionTypes(input, branch)
+  const interactionType = types[0]
+  if (!interactionType) return { ok: false, message: "Select what this response is based on." }
   const overallRating = input.overallRating
   if (!isRating(overallRating)) return { ok: false, message: "Select how satisfied you were overall." }
-  const branch = (input.branchAnswers && typeof input.branchAnswers === "object" ? input.branchAnswers : {}) as Record<string, unknown>
-  const branchAnswers: BranchAnswers = {}
-  if (interactionType === "purchase") {
+  const branchAnswers: BranchAnswers = { interaction_types: types }
+  if (types.includes("purchase")) {
     if (!isRating(branch.purchase_process) || !isRating(branch.purchase_information) || !isRating(branch.purchase_delivery)) {
       return { ok: false, message: "Answer each purchase question." }
     }
     branchAnswers.purchase_process = branch.purchase_process
     branchAnswers.purchase_information = branch.purchase_information
     branchAnswers.purchase_delivery = branch.purchase_delivery
+    if (!DELIVERY_TIME_OPTIONS.includes(branch.delivery_on_time as DeliveryTimeOption)) {
+      return { ok: false, message: "Say whether deliveries were on time." }
+    }
+    if (!GOODS_CONDITION_OPTIONS.includes(branch.goods_condition as GoodsConditionOption)) {
+      return { ok: false, message: "Say what condition the goods were received in." }
+    }
+    branchAnswers.delivery_on_time = branch.delivery_on_time as DeliveryTimeOption
+    branchAnswers.goods_condition = branch.goods_condition as GoodsConditionOption
   }
-  if (interactionType === "installation") {
+  if (types.includes("installation")) {
     if (!isRating(branch.installation_process) || !isRating(branch.installation_explanation)) {
       return { ok: false, message: "Answer each installation question." }
     }
@@ -182,7 +232,7 @@ export function parseSurveySubmission(body: unknown): { ok: true; data: SurveyIn
     branchAnswers.installation_explanation = branch.installation_explanation
     branchAnswers.installation_completed = branch.installation_completed as CompletionOption
   }
-  if (interactionType === "maintenance") {
+  if (types.includes("maintenance")) {
     if (!isRating(branch.maintenance_response_time) || !isRating(branch.maintenance_handling)) {
       return { ok: false, message: "Answer each maintenance question." }
     }
@@ -193,7 +243,7 @@ export function parseSurveySubmission(body: unknown): { ok: true; data: SurveyIn
     branchAnswers.maintenance_handling = branch.maintenance_handling
     branchAnswers.maintenance_resolved = branch.maintenance_resolved as ResolutionOption
   }
-  if (interactionType === "other") {
+  if (types.includes("other")) {
     branchAnswers.other_improve = asString(branch.other_improve, 500)
     if (!branchAnswers.other_improve) return { ok: false, message: "Describe what this response is based on." }
   }
@@ -208,6 +258,9 @@ export function parseSurveySubmission(body: unknown): { ok: true; data: SurveyIn
   if (followUpConsent && contactMethod === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactValue)) {
     return { ok: false, message: "Enter a valid email address." }
   }
+  const clientName = asString(branch.client_name || input.clientName, 160)
+  if (!clientName) return { ok: false, message: "Enter the name of the client." }
+  branchAnswers.client_name = clientName
   if (branch.would_refer !== "yes" && branch.would_refer !== "no") {
     return { ok: false, message: "Say whether you would refer us to a client." }
   }
@@ -258,12 +311,14 @@ export function surveyMailText(row: SurveyInput & { responseId: string; submitte
     row.isTest ? "TEST submission — not a live client response." : "Customer Experience Survey 2026",
     `Reference: ${row.responseId}`,
     `Submitted: ${row.submittedAt}`,
-    `Interaction: ${INTERACTION_LABELS[row.interactionType]}`,
+    `Interaction: ${selectedInteractionTypes(row).map((type) => INTERACTION_LABELS[type]).join(", ")}`,
     row.equipmentReference ? `Equipment or service: ${row.equipmentReference}` : "Equipment or service: not given",
     `Overall satisfaction: ${RATING_LABELS[row.overallRating]}`,
     "",
     "Branch answers:",
-    ...Object.entries(branch).map(([key, value]) => `- ${key}: ${value || ""}`),
+    ...Object.entries(branch)
+      .filter(([key]) => key !== "interaction_types")
+      .map(([key, value]) => `- ${key}: ${value || ""}`),
     "",
     row.comment ? `Improvement comment: ${row.comment}` : "Improvement comment: none",
     `Would refer us to a client: ${branch.would_refer === "yes" ? "Yes" : branch.would_refer === "no" ? "No" : "not given"}`,
@@ -287,7 +342,7 @@ function funnelLabel(screen: string, step: number) {
 export function surveyReport(rows: SurveyResponse[], sessions: SurveySession[] = []) {
   const live = rows.filter((row) => !row.isTest)
   const byType = INTERACTION_TYPES.map((type) => {
-    const group = live.filter((row) => row.interactionType === type)
+    const group = live.filter((row) => selectedInteractionTypes(row).includes(type))
     const scores = group
       .map((row) => RATING_SCORE[row.overallRating])
       .filter((score): score is number => score != null)
@@ -388,14 +443,17 @@ export function surveyWorkbookXml(rows: SurveyResponse[], sessions: SurveySessio
   const responses = rows.map((row) => [
     nairobiStamp(row.submittedAt),
     row.isTest ? "Test" : "Live",
-    INTERACTION_LABELS[row.interactionType],
+    selectedInteractionTypes(row).map((type) => INTERACTION_LABELS[type]).join(", "),
     row.branchAnswers.other_improve || "",
+    row.branchAnswers.client_name || "",
     row.equipmentReference,
     RATING_LABELS[row.overallRating],
     String(RATING_SCORE[row.overallRating] ?? ""),
     branchCell(row, "purchase_process"),
     branchCell(row, "purchase_information"),
     branchCell(row, "purchase_delivery"),
+    row.branchAnswers.delivery_on_time ? DELIVERY_TIME_LABELS[row.branchAnswers.delivery_on_time] : "",
+    row.branchAnswers.goods_condition ? GOODS_CONDITION_LABELS[row.branchAnswers.goods_condition] : "",
     branchCell(row, "installation_process"),
     branchCell(row, "installation_explanation"),
     row.branchAnswers.installation_completed || "",
@@ -433,12 +491,15 @@ export function surveyWorkbookXml(rows: SurveyResponse[], sessions: SurveySessio
     "Kind",
     "Based on",
     "Other detail",
+    "Name of client",
     "Equipment or service",
     "Overall rating",
     "Overall score",
     "Purchase process",
     "Purchase information",
     "Delivery",
+    "Deliveries on time",
+    "Goods received condition",
     "Installation process",
     "Installation explanation",
     "Installation completed",

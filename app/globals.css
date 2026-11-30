@@ -158,6 +158,17 @@ h4 {
   padding: 1.25rem 1.25rem 1rem;
 }
 
+.survey-sheet img {
+  display: block;
+  height: 2.25rem;
+  width: auto;
+  max-width: 10.5rem;
+  flex: none;
+  align-self: flex-start;
+  object-fit: contain;
+  object-position: left center;
+}
+
 @media (min-width: 768px) {
   .survey-page {
     padding: 2.5rem 1.5rem;
@@ -181,9 +192,14 @@ h4 {
   animation: survey-panel-fwd 280ms ease;
 }
 
-.survey-sheet input:focus-visible,
-.survey-sheet textarea:focus-visible,
-.survey-sheet label:has(:focus-visible) {
+.survey-sheet input:not([type="radio"]):not([type="checkbox"]):focus-visible,
+.survey-sheet textarea:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.survey-sheet label:has(> input[type="radio"]:focus-visible),
+.survey-sheet label:has(> input[type="checkbox"]:focus-visible) {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }

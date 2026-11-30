@@ -117,6 +117,7 @@ import {
   INTERACTION_LABELS,
   parseSurveyProgress,
   parseSurveySubmission,
+  selectedInteractionTypes,
   surveyMailRecipients,
   surveyMailText,
   surveyReport,
@@ -457,7 +458,7 @@ app.post('/api/endyear-survey', async (c) => {
     const row = await mysqlInsertEndyearSurvey({ ...parsed.data, isTest, sessionId: parsed.data.sessionId })
     const mailed = await sendMailTo({
       to: surveyMailRecipients(isTest),
-      subject: `${isTest ? '[TEST] ' : ''}Customer feedback 2026 — ${INTERACTION_LABELS[row.interactionType]}`,
+      subject: `${isTest ? '[TEST] ' : ''}Customer feedback 2026 — ${selectedInteractionTypes(row).map((type) => INTERACTION_LABELS[type]).join(', ')}`,
       text: surveyMailText({
         ...parsed.data,
         isTest,

@@ -4,11 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   COMPLETION_OPTIONS,
+  DELIVERY_TIME_LABELS,
+  DELIVERY_TIME_OPTIONS,
+  GOODS_CONDITION_LABELS,
+  GOODS_CONDITION_OPTIONS,
   INTERACTION_LABELS,
   INTERACTION_TYPES,
   RATINGS,
   RESOLUTION_OPTIONS,
   type CompletionOption,
+  type DeliveryTimeOption,
+  type GoodsConditionOption,
   type InteractionType,
   type Rating,
   type ResolutionOption,
@@ -43,7 +49,7 @@ function pingSurveyProgress(input: { screen: string; step: number; isTest: boole
 }
 
 type Answers = {
-  interactionType: InteractionType | "";
+  interactionTypes: InteractionType[];
   equipmentReference: string;
   overallRating: Rating | "";
   purchase_process: Rating | "";
@@ -58,12 +64,18 @@ type Answers = {
   other_improve: string;
   comment: string;
   wouldRefer: "" | "yes" | "no";
+  clientName: string;
+  deliveryOnTime: DeliveryTimeOption | "";
+  goodsCondition: GoodsConditionOption | "";
 };
 
 type Screen =
   | { id: "welcome"; title: string; optional?: boolean }
   | { id: "interaction"; title: string; optional?: boolean }
+  | { id: "client"; title: string; optional?: boolean }
   | { id: "context"; title: string; optional: true }
+  | { id: "ontime"; title: string; optional?: boolean }
+  | { id: "condition"; title: string; optional?: boolean }
   | { id: "overall"; title: string; optional?: boolean }
   | { id: "rating"; title: string; field: keyof Answers; optional?: boolean }
   | { id: "completed"; title: string; optional?: boolean }
@@ -72,7 +84,7 @@ type Screen =
   | { id: "refer"; title: string; optional?: boolean };
 
 const emptyAnswers = (equipmentReference: string): Answers => ({
-  interactionType: "",
+  interactionTypes: [],
   equipmentReference,
   overallRating: "",
   purchase_process: "",
@@ -87,32 +99,38 @@ const emptyAnswers = (equipmentReference: string): Answers => ({
   other_improve: "",
   comment: "",
   wouldRefer: "",
+  clientName: "",
+  deliveryOnTime: "",
+  goodsCondition: "",
 });
 
 function buildScreens(answers: Answers, skipContext: boolean): Screen[] {
   const screens: Screen[] = [
     { id: "welcome", title: "Customer Experience Survey 2026" },
     { id: "interaction", title: "This response is based on:" },
+    { id: "client", title: "Name of client" },
   ];
   if (!skipContext) {
     screens.push({ id: "context", title: "Which equipment or service does this feedback concern?", optional: true });
   }
   screens.push({ id: "overall", title: "Overall, how satisfied were you with this experience?" });
-  if (answers.interactionType === "purchase") {
+  if (answers.interactionTypes.includes("purchase")) {
     screens.push(
       { id: "rating", title: "How satisfied were you with the purchasing process?", field: "purchase_process" },
       { id: "rating", title: "How satisfied were you with the information provided about the equipment?", field: "purchase_information" },
       { id: "rating", title: "How satisfied were you with delivery?", field: "purchase_delivery" },
+      { id: "ontime", title: "Were deliveries on time?" },
+      { id: "condition", title: "In what condition were the goods received?" },
     );
   }
-  if (answers.interactionType === "installation") {
+  if (answers.interactionTypes.includes("installation")) {
     screens.push(
       { id: "rating", title: "How satisfied were you with the installation process?", field: "installation_process" },
       { id: "rating", title: "How satisfied were you with the explanation of how to use the equipment?", field: "installation_explanation" },
       { id: "completed", title: "Was the installation completed?" },
     );
   }
-  if (answers.interactionType === "maintenance") {
+  if (answers.interactionTypes.includes("maintenance")) {
     screens.push(
       { id: "rating", title: "How satisfied were you with the response time?", field: "maintenance_response_time" },
       { id: "rating", title: "How satisfied were you with the handling of the service request?", field: "maintenance_handling" },
@@ -166,10 +184,14 @@ export function EndyearSurvey() {
   function currentValue(): string {
     if (!screen) return "";
     if (screen.id === "interaction") {
-      if (answers.interactionType === "other") return answers.other_improve.trim();
-      return answers.interactionType;
+      if (!answers.interactionTypes.length) return "";
+      if (answers.interactionTypes.includes("other") && !answers.other_improve.trim()) return "";
+      return "ok";
     }
+    if (screen.id === "client") return answers.clientName.trim();
     if (screen.id === "context") return answers.equipmentReference;
+    if (screen.id === "ontime") return answers.deliveryOnTime;
+    if (screen.id === "condition") return answers.goodsCondition;
     if (screen.id === "overall") return answers.overallRating;
     if (screen.id === "rating") return String(answers[screen.field] || "");
     if (screen.id === "completed") return answers.installation_completed;
@@ -192,8 +214,18 @@ export function EndyearSurvey() {
       setIndex(1);
       return;
     }
-    if (screen.id === "interaction" && answers.interactionType === "other" && !answers.other_improve.trim()) {
-      setError("Describe what this response is based on.");
+    if (screen.id === "interaction") {
+      if (!answers.interactionTypes.length) {
+        setError("Select at least one option.");
+        return;
+      }
+      if (answers.interactionTypes.includes("other") && !answers.other_improve.trim()) {
+        setError("Describe what this response is based on.");
+        return;
+      }
+    }
+    if (screen.id === "client" && !answers.clientName.trim()) {
+      setError("Enter the name of the client.");
       return;
     }
     const optional = "optional" in screen && screen.optional;
@@ -212,7 +244,8 @@ export function EndyearSurvey() {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        interactionType: answers.interactionType,
+        interactionType: answers.interactionTypes[0],
+        interactionTypes: answers.interactionTypes,
         equipmentReference: answers.equipmentReference,
         overallRating: answers.overallRating,
         branchAnswers: {
@@ -227,6 +260,10 @@ export function EndyearSurvey() {
           maintenance_resolved: answers.maintenance_resolved || undefined,
           other_improve: answers.other_improve || undefined,
           would_refer: answers.wouldRefer || undefined,
+          client_name: answers.clientName || undefined,
+          delivery_on_time: answers.deliveryOnTime || undefined,
+          goods_condition: answers.goodsCondition || undefined,
+          interaction_types: answers.interactionTypes,
         },
         comment: answers.comment,
         followUpConsent: false,
@@ -244,42 +281,31 @@ export function EndyearSurvey() {
     setDone(true);
   }
 
-  function startAnother() {
-    surveySessionId(true);
-    setAnswers(emptyAnswers(equipmentReference));
-    setError("");
-    setDir("fwd");
-    setIndex(1);
-    setDone(false);
-  }
-
-  function changeInteraction(value: InteractionType) {
-    if (answers.interactionType && answers.interactionType !== value) {
-      const hasBranch = Boolean(
-        answers.purchase_process ||
-        answers.installation_process ||
-        answers.maintenance_response_time ||
-        answers.other_improve,
-      );
-      if (hasBranch && !window.confirm("Changing this will clear answers that apply only to the previous type. Continue?")) {
-        return;
-      }
-      patch({
-        interactionType: value,
-        purchase_process: "",
-        purchase_information: "",
-        purchase_delivery: "",
-        installation_process: "",
-        installation_explanation: "",
-        installation_completed: "",
-        maintenance_response_time: "",
-        maintenance_handling: "",
-        maintenance_resolved: "",
-        other_improve: "",
-      });
-      return;
+  function toggleInteraction(value: InteractionType) {
+    const selected = answers.interactionTypes.includes(value);
+    const interactionTypes = selected
+      ? answers.interactionTypes.filter((type) => type !== value)
+      : INTERACTION_TYPES.filter((type) => type === value || answers.interactionTypes.includes(type));
+    const next: Partial<Answers> = { interactionTypes };
+    if (selected && value === "purchase") {
+      next.purchase_process = "";
+      next.purchase_information = "";
+      next.purchase_delivery = "";
+      next.deliveryOnTime = "";
+      next.goodsCondition = "";
     }
-    patch({ interactionType: value });
+    if (selected && value === "installation") {
+      next.installation_process = "";
+      next.installation_explanation = "";
+      next.installation_completed = "";
+    }
+    if (selected && value === "maintenance") {
+      next.maintenance_response_time = "";
+      next.maintenance_handling = "";
+      next.maintenance_resolved = "";
+    }
+    if (selected && value === "other") next.other_improve = "";
+    patch(next);
   }
 
   if (!ready) {
@@ -289,8 +315,8 @@ export function EndyearSurvey() {
   if (done) {
     return (
       <article className="survey-sheet">
-        <img src="/logo.png" alt="Microvision Enterprises Ltd" className="h-9 w-auto" />
-        <ThanksMessage onAnother={startAnother} />
+        <img src="/logo.png" alt="Microvision Enterprises Ltd" />
+        <ThanksMessage />
       </article>
     );
   }
@@ -304,7 +330,7 @@ export function EndyearSurvey() {
   return (
     <article className="survey-sheet">
       <header className="flex items-center justify-between gap-3">
-        <img src="/logo.png" alt="Microvision Enterprises Ltd" className="h-9 w-auto" />
+        <img src="/logo.png" alt="Microvision Enterprises Ltd" />
         {screen.id === "welcome" ? null : (
           <p className="text-sm text-muted" aria-live="polite">{questionNumber} / {questionTotal}</p>
         )}
@@ -330,40 +356,48 @@ export function EndyearSurvey() {
             {INTERACTION_TYPES.map((type) => (
               <label key={type} className={choiceClass}>
                 <input
-                  type="radio"
+                  type="checkbox"
                   name="interaction"
                   className="h-4 w-4"
-                  checked={answers.interactionType === type}
-                  onChange={() => changeInteraction(type)}
+                  checked={answers.interactionTypes.includes(type)}
+                  onChange={() => toggleInteraction(type)}
                 />
                 <span>{type === "other" ? "Other" : INTERACTION_LABELS[type]}</span>
               </label>
             ))}
-            {answers.interactionType === "other" ? (
-              <label className="block pt-2 text-sm font-semibold">
-                Tell us what this is about
-                <textarea
-                  className={`${controlClass} h-28 resize-none py-3`}
-                  value={answers.other_improve}
-                  onChange={(event) => patch({ other_improve: event.target.value.slice(0, 500) })}
-                  maxLength={500}
-                  autoFocus
-                />
-              </label>
+            <p className="pt-1 text-sm text-muted">You can select more than one.</p>
+            {answers.interactionTypes.includes("other") ? (
+              <textarea
+                className={`${controlClass} mt-3 h-28 resize-none py-3`}
+                value={answers.other_improve}
+                onChange={(event) => patch({ other_improve: event.target.value.slice(0, 500) })}
+                maxLength={500}
+                aria-label="Tell us what this is about"
+                placeholder="Tell us what this is about"
+              />
             ) : null}
           </fieldset>
         ) : null}
 
+        {screen.id === "client" ? (
+          <input
+            className={`${controlClass} mt-5`}
+            value={answers.clientName}
+            onChange={(event) => patch({ clientName: event.target.value.slice(0, 160) })}
+            maxLength={160}
+            autoComplete="organization"
+            aria-label="Name of client"
+          />
+        ) : null}
+
         {screen.id === "context" ? (
-          <label className="mt-5 block text-sm font-semibold">
-            Equipment name or reference
-            <input
-              className={controlClass}
-              value={answers.equipmentReference}
-              onChange={(event) => patch({ equipmentReference: event.target.value.slice(0, 160) })}
-              maxLength={160}
-            />
-          </label>
+          <input
+            className={`${controlClass} mt-5`}
+            value={answers.equipmentReference}
+            onChange={(event) => patch({ equipmentReference: event.target.value.slice(0, 160) })}
+            maxLength={160}
+            aria-label="Equipment name or reference"
+          />
         ) : null}
 
         {screen.id === "overall" || screen.id === "rating" ? (
@@ -385,6 +419,24 @@ export function EndyearSurvey() {
           />
         ) : null}
 
+        {screen.id === "ontime" ? (
+          <ChoiceList
+            name="ontime"
+            value={answers.deliveryOnTime}
+            options={DELIVERY_TIME_OPTIONS.map((value) => ({ value, label: DELIVERY_TIME_LABELS[value] }))}
+            onChange={(value) => patch({ deliveryOnTime: value as DeliveryTimeOption })}
+          />
+        ) : null}
+
+        {screen.id === "condition" ? (
+          <ChoiceList
+            name="condition"
+            value={answers.goodsCondition}
+            options={GOODS_CONDITION_OPTIONS.map((value) => ({ value, label: GOODS_CONDITION_LABELS[value] }))}
+            onChange={(value) => patch({ goodsCondition: value as GoodsConditionOption })}
+          />
+        ) : null}
+
         {screen.id === "resolved" ? (
           <ChoiceList
             name="resolved"
@@ -398,16 +450,16 @@ export function EndyearSurvey() {
         ) : null}
 
         {screen.id === "comment" ? (
-          <label className="mt-5 block text-sm font-semibold">
-            Details
+          <div className="mt-5">
             <textarea
               className={`${controlClass} h-32 resize-none py-3`}
               maxLength={500}
               value={answers.comment}
               onChange={(event) => patch({ comment: event.target.value.slice(0, 500) })}
+              aria-label="What is the one thing we could improve?"
             />
-            <span className="mt-1 block font-normal text-muted">{answers.comment.length}/500</span>
-          </label>
+            <p className="mt-1 text-sm font-normal text-muted">{answers.comment.length}/500</p>
+          </div>
         ) : null}
 
         {screen.id === "refer" ? (
@@ -444,7 +496,7 @@ export function EndyearSurvey() {
   );
 }
 
-function ThanksMessage({ onAnother }: { onAnother: () => void }) {
+function ThanksMessage() {
   return (
     <div className="survey-thanks">
       <div className="survey-thanks-mark" aria-hidden="true">
@@ -456,13 +508,6 @@ function ThanksMessage({ onAnother }: { onAnother: () => void }) {
       <p className="mt-3 max-w-[32ch] text-[0.98rem] leading-6 text-muted">
         Your feedback will help us to serve you better.
       </p>
-      <button
-        type="button"
-        className="mt-8 inline-flex h-12 items-center justify-center rounded-md border border-line bg-surface px-5 text-[0.95rem] font-semibold text-ink"
-        onClick={onAnother}
-      >
-        Add another response
-      </button>
     </div>
   );
 }

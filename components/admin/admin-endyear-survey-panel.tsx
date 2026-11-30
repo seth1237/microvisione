@@ -2,10 +2,15 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import {
+  DELIVERY_TIME_LABELS,
+  GOODS_CONDITION_LABELS,
   INTERACTION_LABELS,
   RATING_LABELS,
+  selectedInteractionTypes,
   RATING_SCORE,
   surveyReport,
+  type DeliveryTimeOption,
+  type GoodsConditionOption,
   type SurveyResponse,
   type SurveySession,
 } from '@/lib/platform/endyear-survey'
@@ -23,8 +28,15 @@ function nairobiWhen(value: string) {
 
 function detailLines(row: SurveyResponse) {
   return Object.entries(row.branchAnswers || {})
-    .filter(([key, value]) => value && key !== 'would_refer' && key !== 'unresolved' && key !== 'other_improve')
-    .map(([key, value]) => `${key.replaceAll('_', ' ')}: ${RATING_LABELS[value as keyof typeof RATING_LABELS] || value}`)
+    .filter(([key, value]) => value && key !== 'would_refer' && key !== 'unresolved' && key !== 'other_improve' && key !== 'client_name')
+    .map(([key, value]) => {
+      const label =
+        RATING_LABELS[value as keyof typeof RATING_LABELS] ||
+        DELIVERY_TIME_LABELS[value as DeliveryTimeOption] ||
+        GOODS_CONDITION_LABELS[value as GoodsConditionOption] ||
+        value
+      return `${key.replaceAll('_', ' ')}: ${label}`
+    })
 }
 
 function BarList({
@@ -211,6 +223,7 @@ export function AdminEndyearSurveyPanel({
               <thead>
                 <tr>
                   <th>Submitted</th>
+                  <th>Client</th>
                   <th>Based on</th>
                   <th>Equipment</th>
                   <th>Overall</th>
@@ -226,8 +239,9 @@ export function AdminEndyearSurveyPanel({
                       {nairobiWhen(row.submittedAt)}
                       {row.isTest ? <small>Test</small> : null}
                     </td>
+                    <td>{row.branchAnswers.client_name || '—'}</td>
                     <td>
-                      {INTERACTION_LABELS[row.interactionType]}
+                      {selectedInteractionTypes(row).map((type) => INTERACTION_LABELS[type]).join(", ")}
                       {row.branchAnswers.other_improve ? <small>{row.branchAnswers.other_improve}</small> : null}
                     </td>
                     <td>{row.equipmentReference || '—'}</td>
