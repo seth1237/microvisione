@@ -274,7 +274,8 @@ export function EndyearSurvey() {
     const payload = await response?.json().catch(() => ({})) as { message?: string };
     setBusy(false);
     if (!response?.ok) {
-      setError(payload.message || "Could not send the survey. Try again.");
+      const message = payload.message || "";
+      setError(!message || /not found|<!doctype/i.test(message) ? "Could not send the survey. Try again." : message);
       return;
     }
     pingSurveyProgress({ screen: "submitted", step: 7, isTest, completed: true });
