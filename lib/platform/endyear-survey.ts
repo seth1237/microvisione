@@ -253,6 +253,7 @@ export function surveyMailRecipients(isTest: boolean) {
 }
 
 export function surveyMailText(row: SurveyInput & { responseId: string; submittedAt: string }) {
+  const branch = row.branchAnswers || {}
   const lines = [
     row.isTest ? "TEST submission — not a live client response." : "Customer Experience Survey 2026",
     `Reference: ${row.responseId}`,
@@ -262,10 +263,10 @@ export function surveyMailText(row: SurveyInput & { responseId: string; submitte
     `Overall satisfaction: ${RATING_LABELS[row.overallRating]}`,
     "",
     "Branch answers:",
-    ...Object.entries(row.branchAnswers || {}).map(([key, value]) => `- ${key}: ${value || ""}`),
+    ...Object.entries(branch).map(([key, value]) => `- ${key}: ${value || ""}`),
     "",
     row.comment ? `Improvement comment: ${row.comment}` : "Improvement comment: none",
-    `Would refer us to a client: ${row.branchAnswers.would_refer === "yes" ? "Yes" : row.branchAnswers.would_refer === "no" ? "No" : "not given"}`,
+    `Would refer us to a client: ${branch.would_refer === "yes" ? "Yes" : branch.would_refer === "no" ? "No" : "not given"}`,
   ]
   if (row.followUpConsent) {
     lines.push(`Follow-up consent: Yes`, `Contact: ${row.contactMethod} ${row.contactValue}`)

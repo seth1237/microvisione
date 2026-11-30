@@ -14,7 +14,7 @@ import {
   type ResolutionOption,
 } from "@/lib/platform/endyear-survey";
 
-const STAR_RATINGS = RATINGS.filter((rating) => rating !== "not_applicable");
+const STAR_RATINGS = RATINGS.filter((rating): rating is Exclude<Rating, "not_applicable"> => rating !== "not_applicable");
 const SESSION_KEY = "mv-endyear-survey-session";
 
 function surveySessionId(reset = false) {
@@ -472,13 +472,15 @@ function StarRating({
   onChange,
 }: {
   value: string;
-  onChange: (value: Rating) => void;
+  onChange: (value: Exclude<Rating, "not_applicable">) => void;
 }) {
-  const selected = STAR_RATINGS.indexOf(value as Rating);
+  const selected = STAR_RATINGS.indexOf(value as Exclude<Rating, "not_applicable">);
   const [burst, setBurst] = useState<number | null>(null);
 
   function pick(index: number) {
-    onChange(STAR_RATINGS[index]);
+    const rating = STAR_RATINGS[index];
+    if (!rating) return;
+    onChange(rating);
     setBurst(index);
     window.setTimeout(() => setBurst((current) => (current === index ? null : current)), 520);
   }
