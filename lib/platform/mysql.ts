@@ -101,6 +101,7 @@ function mysqlState(): MysqlState {
 }
 
 export function isMysqlConfigured() {
+  if (process.env.VERCEL) return false
   return Boolean(process.env.MYSQL_HOST && process.env.MYSQL_USER && process.env.MYSQL_DATABASE)
 }
 

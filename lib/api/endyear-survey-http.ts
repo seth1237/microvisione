@@ -88,8 +88,11 @@ export async function handleEndyearSurveyPost(request: Request) {
     if (!mailed.sent) console.error("[survey-mail]", mailed.reason)
     return Response.json({ success: true, data: { responseId: row.responseId } })
   } catch (error) {
-    if (isMysqlConnectError(error)) return Response.json({ success: false, message: "Could not save the survey right now." }, { status: 503 })
-    return Response.json({ success: false, message: error instanceof Error ? error.message : "Could not save the survey" }, { status: 500 })
+    console.error("[survey]", error)
+    if (isMysqlConnectError(error) || (error as { code?: string }).code === "ER_ACCESS_DENIED_ERROR") {
+      return Response.json({ success: false, message: "Could not save the survey right now." }, { status: 503 })
+    }
+    return Response.json({ success: false, message: "Could not save the survey" }, { status: 500 })
   }
 }
 
