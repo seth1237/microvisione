@@ -132,6 +132,185 @@ h4 {
   to { transform: translateX(-50%); }
 }
 
+.survey-page {
+  align-self: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 100%;
+  flex: 1 1 auto;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem 1rem 1.75rem;
+  background: var(--paper);
+}
+
+.survey-sheet {
+  display: flex;
+  width: 100%;
+  max-width: 28rem;
+  min-height: 34rem;
+  margin-inline: auto;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.25rem 1rem;
+}
+
+@media (min-width: 768px) {
+  .survey-page {
+    padding: 2.5rem 1.5rem;
+  }
+
+  .survey-sheet {
+    max-width: 32rem;
+    min-height: 36rem;
+    padding: 1.75rem 1.75rem 1.25rem;
+  }
+}
+
+.survey-body {
+  flex: 1 1 auto;
+  overflow: visible;
+  padding: 1.25rem 0.5rem 1rem;
+  margin-inline: -0.5rem;
+}
+
+.survey-panel {
+  animation: survey-panel-fwd 280ms ease;
+}
+
+.survey-sheet input:focus-visible,
+.survey-sheet textarea:focus-visible,
+.survey-sheet label:has(:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.survey-panel.is-back {
+  animation-name: survey-panel-back;
+}
+
+@keyframes survey-panel-fwd {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes survey-panel-back {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: none; }
+}
+
+.survey-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 0.25rem;
+}
+
+.survey-stars {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin-top: 1.75rem;
+}
+
+.survey-star {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 3.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--line);
+  cursor: pointer;
+}
+
+.survey-star svg {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+
+.survey-star.is-on {
+  color: var(--brand-blue);
+}
+
+.survey-star.is-on svg {
+  fill: currentColor;
+}
+
+.survey-star.is-blow svg {
+  animation: survey-star-blow 420ms ease;
+}
+
+.survey-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.survey-burst i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2px;
+  border-radius: 50%;
+  background: var(--brand-blue);
+  animation: survey-burst 520ms ease-out forwards;
+}
+
+.survey-thanks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: survey-thanks 560ms ease;
+}
+
+.survey-thanks-mark {
+  display: flex;
+  width: 4.25rem;
+  height: 4.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  animation: survey-mark 700ms ease;
+}
+
+@keyframes survey-star-blow {
+  0% { transform: scale(1); }
+  32% { transform: scale(1.55); }
+  100% { transform: scale(1); }
+}
+
+@keyframes survey-burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
+}
+
+@keyframes survey-thanks {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes survey-mark {
+  0% { transform: scale(0.7); opacity: 0; }
+  55% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -75,3 +75,28 @@ export function inquiryMailKind(kind: string, subject = ""): InquiryMailKind {
   if (kind === "career" || kind === "jobs" || /^careers$/i.test(subject.trim())) return "jobs"
   return "sales"
 }
+
+export async function sendMailTo(input: {
+  to: string[]
+  subject: string
+  text: string
+  replyTo?: string
+}) {
+  if (!smtpReady()) return { sent: false as const, reason: "smtp_unset" as const }
+  const to = input.to.map((address) => address.trim()).filter(Boolean)
+  if (!to.length) return { sent: false as const, reason: "smtp_unset" as const }
+  try {
+    await transport().sendMail({
+      from: fromAddress(),
+      to,
+      replyTo: input.replyTo || undefined,
+      subject: input.subject,
+      text: input.text,
+    })
+    return { sent: true as const }
+  } catch (error) {
+    const code = error && typeof error === "object" && "code" in error ? String(error.code) : "send_failed"
+    console.error("[smtp]", code)
+    return { sent: false as const, reason: "send_failed" as const }
+  }
+}

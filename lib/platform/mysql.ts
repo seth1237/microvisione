@@ -22,6 +22,17 @@ import {
   type SearchReport,
 } from '@/lib/platform/search-analytics'
 import { deleteStoredDocument, isDocumentKind, readStoredDocument, writeStoredDocument } from '@/lib/platform/local-files'
+import { randomUUID } from 'node:crypto'
+import {
+  SURVEY_VERSION,
+  SURVEY_YEAR,
+  type BranchAnswers,
+  type InteractionType,
+  type Rating,
+  type SurveyInput,
+  type SurveyResponse,
+  type SurveySession,
+} from '@/lib/platform/endyear-survey'
 
 setDefaultResultOrder('ipv4first')
 
@@ -54,7 +65,7 @@ type SiteSettings = {
   updatedAt: Date
 }
 
-const MYSQL_SCHEMA_VERSION = 18
+const MYSQL_SCHEMA_VERSION = 20
 
 type MysqlState = {
   pool: Pool | null
@@ -415,6 +426,46 @@ async function applyMysqlSchema() {
       created_at DATETIME NOT NULL,
       PRIMARY KEY (id),
       KEY event_created (event_id, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+  `)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS accord_nx_endyear_surveys (
+      id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+      response_id VARCHAR(64) NOT NULL,
+      submitted_at DATETIME NOT NULL,
+      survey_year SMALLINT NOT NULL,
+      survey_version VARCHAR(32) NOT NULL,
+      interaction_type VARCHAR(32) NOT NULL,
+      equipment_reference VARCHAR(191) NOT NULL DEFAULT '',
+      overall_rating VARCHAR(32) NOT NULL,
+      branch_answers LONGTEXT NOT NULL,
+      comment TEXT NOT NULL,
+      follow_up_consent TINYINT(1) NOT NULL DEFAULT 0,
+      contact_method VARCHAR(32) NOT NULL DEFAULT '',
+      contact_value VARCHAR(191) NOT NULL DEFAULT '',
+      is_test TINYINT(1) NOT NULL DEFAULT 0,
+      created_at DATETIME NOT NULL,
+      PRIMARY KEY (id),
+      UNIQUE KEY response_id (response_id),
+      KEY submitted_at (submitted_at),
+      KEY interaction_type (interaction_type),
+      KEY is_test (is_test)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+  `)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS accord_nx_endyear_survey_sessions (
+      id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+      session_id VARCHAR(64) NOT NULL,
+      screen VARCHAR(64) NOT NULL DEFAULT 'welcome',
+      max_step SMALLINT NOT NULL DEFAULT 0,
+      is_test TINYINT(1) NOT NULL DEFAULT 0,
+      started_at DATETIME NOT NULL,
+      last_seen_at DATETIME NOT NULL,
+      completed_at DATETIME NULL,
+      PRIMARY KEY (id),
+      UNIQUE KEY session_id (session_id),
+      KEY last_seen_at (last_seen_at),
+      KEY completed_at (completed_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
   `)
   await pool.query(`
@@ -1367,6 +1418,175 @@ export async function mysqlDeleteDoc<T extends { _id: string }>(kind: string, id
 export async function mysqlListProfilePages(publishedOnly = false): Promise<CompanyProfilePage[]> {
   const rows = await mysqlListDocs<CompanyProfilePage>('company-profile', publishedOnly)
   return rows.sort((a, b) => (a.order || 0) - (b.order || 0) || a.createdAt.localeCompare(b.createdAt))
+}
+
+type EndyearSurveyRow = RowDataPacket & {
+  id: number
+  response_id: string
+  submitted_at: Date | string
+  survey_year: number
+  survey_version: string
+  interaction_type: string
+  equipment_reference: string
+  overall_rating: string
+  branch_answers: string
+  comment: string
+  follow_up_consent: number
+  contact_method: string
+  contact_value: string
+  is_test: number
+}
+
+function mapEndyearSurvey(row: EndyearSurveyRow): SurveyResponse {
+  let branchAnswers: BranchAnswers = {}
+  try {
+    branchAnswers = JSON.parse(row.branch_answers || '{}') as BranchAnswers
+  } catch {
+    branchAnswers = {}
+  }
+  return {
+    _id: String(row.id),
+    responseId: row.response_id,
+    submittedAt: iso(row.submitted_at),
+    surveyYear: Number(row.survey_year) || SURVEY_YEAR,
+    surveyVersion: row.survey_version || SURVEY_VERSION,
+    interactionType: row.interaction_type as InteractionType,
+    equipmentReference: row.equipment_reference || '',
+    overallRating: row.overall_rating as Rating,
+    branchAnswers,
+    comment: row.comment || '',
+    followUpConsent: Boolean(row.follow_up_consent),
+    contactMethod: (row.contact_method || '') as SurveyResponse['contactMethod'],
+    contactValue: row.contact_value || '',
+    isTest: Boolean(row.is_test),
+  }
+}
+
+export async function mysqlInsertEndyearSurvey(input: SurveyInput): Promise<SurveyResponse> {
+  await ensureMysqlSchema()
+  const pool = await getPool()
+  const now = new Date()
+  const responseId = randomUUID()
+  const [result] = await pool.query<ResultSetHeader>(
+    `INSERT INTO accord_nx_endyear_surveys (
+      response_id, submitted_at, survey_year, survey_version, interaction_type, equipment_reference,
+      overall_rating, branch_answers, comment, follow_up_consent, contact_method, contact_value, is_test, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      responseId,
+      now,
+      SURVEY_YEAR,
+      SURVEY_VERSION,
+      input.interactionType,
+      input.equipmentReference || '',
+      input.overallRating,
+      JSON.stringify(input.branchAnswers || {}),
+      input.comment || '',
+      input.followUpConsent ? 1 : 0,
+      input.contactMethod || '',
+      input.contactValue || '',
+      input.isTest ? 1 : 0,
+      now,
+    ],
+  )
+  const [rows] = await pool.query<EndyearSurveyRow[]>(
+    'SELECT * FROM accord_nx_endyear_surveys WHERE id = ? LIMIT 1',
+    [result.insertId],
+  )
+  if (!rows[0]) throw new Error('Could not save the survey')
+  if (input.sessionId) {
+    await mysqlUpsertEndyearSurveyProgress({
+      sessionId: input.sessionId,
+      screen: 'submitted',
+      step: 7,
+      isTest: Boolean(input.isTest),
+      completed: true,
+    }).catch(() => undefined)
+  }
+  return mapEndyearSurvey(rows[0])
+}
+
+export async function mysqlListEndyearSurveys(): Promise<SurveyResponse[]> {
+  await ensureMysqlSchema()
+  const pool = await getPool()
+  const [rows] = await pool.query<EndyearSurveyRow[]>(
+    'SELECT * FROM accord_nx_endyear_surveys ORDER BY submitted_at DESC, id DESC LIMIT 400',
+  )
+  return rows.map(mapEndyearSurvey)
+}
+
+type EndyearSurveySessionRow = RowDataPacket & {
+  session_id: string
+  screen: string
+  max_step: number
+  is_test: number
+  started_at: Date | string
+  last_seen_at: Date | string
+  completed_at: Date | string | null
+}
+
+function mapEndyearSurveySession(row: EndyearSurveySessionRow): SurveySession {
+  return {
+    sessionId: row.session_id,
+    screen: row.screen || 'welcome',
+    maxStep: Number(row.max_step) || 0,
+    isTest: Boolean(row.is_test),
+    startedAt: iso(row.started_at),
+    lastSeenAt: iso(row.last_seen_at),
+    completedAt: row.completed_at ? iso(row.completed_at) : '',
+  }
+}
+
+export async function mysqlUpsertEndyearSurveyProgress(input: {
+  sessionId: string
+  screen: string
+  step: number
+  isTest: boolean
+  completed?: boolean
+}): Promise<void> {
+  await ensureMysqlSchema()
+  const pool = await getPool()
+  const now = new Date()
+  const step = Math.max(0, Math.min(20, Math.floor(input.step)))
+  const screen = input.screen.slice(0, 64) || 'welcome'
+  const completedAt = input.completed ? now : null
+  const [existing] = await pool.query<EndyearSurveySessionRow[]>(
+    'SELECT * FROM accord_nx_endyear_survey_sessions WHERE session_id = ? LIMIT 1',
+    [input.sessionId],
+  )
+  const current = existing[0]
+  if (!current) {
+    await pool.query(
+      `INSERT INTO accord_nx_endyear_survey_sessions
+        (session_id, screen, max_step, is_test, started_at, last_seen_at, completed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [input.sessionId, screen, step, input.isTest ? 1 : 0, now, now, completedAt],
+    )
+    return
+  }
+  const maxStep = Math.max(Number(current.max_step) || 0, step)
+  await pool.query(
+    `UPDATE accord_nx_endyear_survey_sessions
+     SET screen = ?, max_step = ?, is_test = ?, last_seen_at = ?, completed_at = COALESCE(completed_at, ?)
+     WHERE session_id = ?`,
+    [
+      screen,
+      maxStep,
+      input.isTest ? 1 : 0,
+      now,
+      completedAt,
+      input.sessionId,
+    ],
+  )
+}
+
+export async function mysqlListEndyearSurveySessions(): Promise<SurveySession[]> {
+  await ensureMysqlSchema()
+  const pool = await getPool()
+  const [rows] = await pool.query<EndyearSurveySessionRow[]>(
+    'SELECT * FROM accord_nx_endyear_survey_sessions ORDER BY last_seen_at DESC, id DESC LIMIT 4000',
+  )
+  return rows.map(mapEndyearSurveySession)
 }
 
 export async function mysqlRecordProductClick(input: {

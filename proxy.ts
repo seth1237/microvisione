@@ -28,6 +28,7 @@ const LIVE_PREFIXES = [
   "/installations",
   "/medtrack",
   "/q",
+  "/endyearsurvey",
 ];
 
 function manufacturerDeleteId(pathname: string, method: string) {

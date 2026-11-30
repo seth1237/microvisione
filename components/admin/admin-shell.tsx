@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { Award, BarChart3, BookOpen, Briefcase, Calendar, CreditCard, FileText, Files, Heart, ImagePlus, Images, LayoutDashboard, Link2, LogOut, Package, Search, Settings, Store, Tag, Wrench } from 'lucide-react'
+import { Award, BarChart3, BookOpen, Briefcase, Calendar, ClipboardList, CreditCard, FileText, Files, Heart, ImagePlus, Images, LayoutDashboard, Link2, LogOut, Package, Search, Settings, Store, Tag, Wrench } from 'lucide-react'
 
 const nav = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
@@ -20,6 +20,7 @@ const nav = [
   { href: '/admin/events', label: 'Events', icon: Calendar },
   { href: '/admin/manufacturers', label: 'Manufacturers', icon: Store },
   { href: '/admin/jobs', label: 'Jobs', icon: Briefcase },
+  { href: '/admin/endyearsurvey', label: '2026 Survey', icon: ClipboardList },
   { href: '/admin/performance', label: 'Performance', icon: BarChart3 },
   { href: '/admin/search', label: 'Search Analytics', icon: Search },
   { href: '/admin/redirects', label: 'Redirects', icon: Link2 },

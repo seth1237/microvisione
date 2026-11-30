@@ -99,7 +99,11 @@ import {
   mysqlDeleteDoc,
   mysqlGetDoc,
   mysqlInsertDoc,
+  mysqlInsertEndyearSurvey,
   mysqlListDocs,
+  mysqlListEndyearSurveys,
+  mysqlListEndyearSurveySessions,
+  mysqlUpsertEndyearSurveyProgress,
   mysqlUniqueSlug,
   mysqlUpdateDoc,
 } from '../../lib/platform/mysql'
@@ -108,7 +112,16 @@ import { PRODUCT_CSV_TEMPLATE, productsToExcelXml } from '../../lib/platform/pro
 import { deleteCloudinaryImage, isCloudinaryConfigured, uploadProductImage } from '../../lib/platform/cloudinary'
 import { createERPQuote } from '../../lib/platform/erp'
 import { COMPANY } from '../../lib/platform/utils'
-import { inquiryMailKind, sendSiteMail } from '../../lib/platform/inquiry-mail'
+import { inquiryMailKind, sendMailTo, sendSiteMail } from '../../lib/platform/inquiry-mail'
+import {
+  INTERACTION_LABELS,
+  parseSurveyProgress,
+  parseSurveySubmission,
+  surveyMailRecipients,
+  surveyMailText,
+  surveyReport,
+  surveyWorkbookXml,
+} from '../../lib/platform/endyear-survey'
 import {
   createJobApplication,
   deleteJobApplication,
@@ -434,6 +447,48 @@ app.get('/api/company-profile/download', async (c) => {
     },
   })
 })
+app.post('/api/endyear-survey', async (c) => {
+  const parsed = parseSurveySubmission(await c.req.json().catch(() => ({})))
+  if (!parsed.ok) return c.json({ success: false, message: parsed.message }, 400)
+  if (!isMysqlConfigured()) return c.json({ success: false, message: 'The survey is not available yet.' }, 503)
+  const host = (c.req.header('host') || '').toLowerCase()
+  const isTest = parsed.data.isTest === true || host.includes('localhost') || host.startsWith('127.0.0.1')
+  try {
+    const row = await mysqlInsertEndyearSurvey({ ...parsed.data, isTest, sessionId: parsed.data.sessionId })
+    const mailed = await sendMailTo({
+      to: surveyMailRecipients(isTest),
+      subject: `${isTest ? '[TEST] ' : ''}Customer feedback 2026 — ${INTERACTION_LABELS[row.interactionType]}`,
+      text: surveyMailText({
+        ...parsed.data,
+        isTest,
+        responseId: row.responseId,
+        submittedAt: row.submittedAt,
+      }),
+      replyTo: row.followUpConsent && row.contactMethod === 'email' ? row.contactValue : undefined,
+    })
+    if (!mailed.sent) console.error('[survey-mail]', mailed.reason)
+    return c.json({ success: true, data: { responseId: row.responseId } })
+  } catch (error) {
+    if (isMysqlConnectError(error)) return c.json({ success: false, message: 'Could not save the survey right now.' }, 503)
+    return c.json({ success: false, message: error instanceof Error ? error.message : 'Could not save the survey' }, 500)
+  }
+})
+
+app.post('/api/endyear-survey/progress', async (c) => {
+  const parsed = parseSurveyProgress(await c.req.json().catch(() => ({})))
+  if (!parsed.ok) return c.json({ success: false }, 400)
+  if (!isMysqlConfigured()) return c.json({ success: true })
+  const host = (c.req.header('host') || '').toLowerCase()
+  const isTest = parsed.data.isTest === true || host.includes('localhost') || host.startsWith('127.0.0.1')
+  try {
+    await mysqlUpsertEndyearSurveyProgress({ ...parsed.data, isTest })
+    return c.json({ success: true })
+  } catch (error) {
+    if (isMysqlConnectError(error)) return c.json({ success: true })
+    return c.json({ success: false }, 500)
+  }
+})
+
 app.get('/api/catalogues', async (c) => c.json({ success: true, data: await listCatalogues().catch(() => []) }))
 app.get('/api/settings/prices', async (c) => c.json({ success: true, showPrices: await getPriceVisibility() }))
 
@@ -2062,6 +2117,35 @@ app.delete('/api/admin/installations/:id', async (c) => {
   const removed = await deleteInstallation(c.req.param('id'))
   if (!removed) return c.json({ success: false, message: 'Installation not found' }, 404)
   return c.json({ success: true })
+})
+
+app.get('/api/admin/endyear-surveys', async (c) => {
+  const auth = requireAdmin(c)
+  if (auth.error) return c.json(auth.error, auth.status)
+  const [rows, sessions] = await Promise.all([
+    mysqlListEndyearSurveys().catch(() => []),
+    mysqlListEndyearSurveySessions().catch(() => []),
+  ])
+  return c.json({ success: true, data: rows, sessions, report: surveyReport(rows, sessions) })
+})
+
+app.get('/api/admin/endyear-surveys.xls', async (c) => {
+  const auth = requireAdmin(c)
+  if (auth.error) return c.json(auth.error, auth.status)
+  const includeTests = c.req.query('tests') === '1'
+  const [rows, sessions] = await Promise.all([
+    mysqlListEndyearSurveys().catch(() => []),
+    mysqlListEndyearSurveySessions().catch(() => []),
+  ])
+  const visibleRows = includeTests ? rows : rows.filter((row) => !row.isTest)
+  const visibleSessions = includeTests ? sessions : sessions.filter((session) => !session.isTest)
+  const xml = surveyWorkbookXml(visibleRows, visibleSessions)
+  const stamp = new Date().toISOString().slice(0, 10)
+  return c.body(xml, 200, {
+    'Content-Type': 'application/vnd.ms-excel; charset=utf-8',
+    'Content-Disposition': `attachment; filename="customer-survey-2026-${stamp}.xls"`,
+    'Cache-Control': 'private, no-store',
+  })
 })
 
 app.get('/api/admin/company-profile', async (c) => {

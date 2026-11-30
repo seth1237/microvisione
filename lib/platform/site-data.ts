@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { accordApiPath } from '@/lib/platform/backend-url'
 import type { Catalog, CatalogProduct } from '@/lib/platform/catalog'
 import type { Catalogue, CertificationLogo, CompanyProfilePage, EventPost, Installation, ManufacturerSubmission, Offer, RedirectRule } from '@/lib/platform/content'
+import { type SurveyResponse, type SurveySession, surveyReport } from '@/lib/platform/endyear-survey'
 import { hiddenManufacturerDisplayName, isPartnerLogo, partnerDisplayName } from '@/lib/platform/partner-logos'
 import type { JobApplication, JobPost } from '@/lib/platform/jobs'
 import { emptySearchReport, parsePeriod as parseSearchPeriod, parseSearchKind, type SearchKind } from '@/lib/platform/search-analytics'
@@ -350,6 +351,18 @@ export async function getAccountDashboard() {
 export async function listQuoteEnquiries<T = Record<string, unknown>>() {
   const payload = await backendJson<{ data: T[] }>('/api/admin/enquiries')
   return payload?.data || []
+}
+
+export const emptySurveyReport = surveyReport([])
+
+export async function listEndyearSurveys(): Promise<SurveyResponse[]> {
+  const payload = await backendJson<{ data: SurveyResponse[] }>('/api/admin/endyear-surveys')
+  return payload?.data || []
+}
+
+export async function listEndyearSurveyAdmin(): Promise<{ rows: SurveyResponse[]; sessions: SurveySession[] }> {
+  const payload = await backendJson<{ data?: SurveyResponse[]; sessions?: SurveySession[] }>('/api/admin/endyear-surveys')
+  return { rows: payload?.data || [], sessions: payload?.sessions || [] }
 }
 
 export async function listClientInterestBoard() {
