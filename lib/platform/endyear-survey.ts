@@ -74,6 +74,7 @@ export const GOODS_CONDITION_LABELS: Record<GoodsConditionOption, string> = {
 }
 
 export const SURVEY_LIVE_INBOXES = [
+  "sales@microvisione.com",
   "info@microvisione.com",
   "mohamed@microvisione.com",
   "it@microvisione.com",

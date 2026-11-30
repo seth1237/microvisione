@@ -1,6 +1,8 @@
 import { randomUUID } from "crypto"
 import {
   INTERACTION_LABELS,
+  SURVEY_VERSION,
+  SURVEY_YEAR,
   parseSurveyProgress,
   selectedInteractionTypes,
   parseSurveySubmission,
@@ -9,6 +11,7 @@ import {
   surveyReport,
   surveyWorkbookXml,
   type SurveyInput,
+  type SurveyResponse,
 } from "@/lib/platform/endyear-survey"
 import { sendMailTo } from "@/lib/platform/inquiry-mail"
 import {
@@ -19,6 +22,47 @@ import {
   mysqlListEndyearSurveySessions,
   mysqlUpsertEndyearSurveyProgress,
 } from "@/lib/platform/mysql"
+import {
+  rememberSurvey,
+  rememberSurveySession,
+  rememberedSurveySessions,
+  rememberedSurveys,
+} from "@/lib/platform/survey-store"
+
+function asSurveyRow(data: SurveyInput, responseId: string, submittedAt: string, isTest: boolean): SurveyResponse {
+  return {
+    _id: responseId,
+    responseId,
+    submittedAt,
+    surveyYear: SURVEY_YEAR,
+    surveyVersion: SURVEY_VERSION,
+    interactionType: data.interactionType,
+    equipmentReference: data.equipmentReference || "",
+    overallRating: data.overallRating,
+    branchAnswers: data.branchAnswers || {},
+    comment: data.comment || "",
+    followUpConsent: data.followUpConsent,
+    contactMethod: data.contactMethod || "",
+    contactValue: data.contactValue || "",
+    isTest,
+  }
+}
+
+async function mergedSurveyAdmin() {
+  const remembered = await rememberedSurveys()
+  const rememberedSessions = await rememberedSurveySessions()
+  if (!isMysqlConfigured()) return { rows: remembered, sessions: rememberedSessions }
+  const [rows, sessions] = await Promise.all([
+    mysqlListEndyearSurveys().catch(() => []),
+    mysqlListEndyearSurveySessions().catch(() => []),
+  ])
+  const seen = new Set(rows.map((row) => row.responseId))
+  const sessionSeen = new Set(sessions.map((session) => session.sessionId))
+  return {
+    rows: [...rows, ...remembered.filter((row) => !seen.has(row.responseId))],
+    sessions: [...sessions, ...rememberedSessions.filter((session) => !sessionSeen.has(session.sessionId))],
+  }
+}
 
 export function surveyHostIsTest(request: Request, flagged: boolean) {
   if (flagged) return true
@@ -63,6 +107,7 @@ export async function handleEndyearSurveyPost(request: Request) {
         submittedAt: row.submittedAt,
       })
       if (!mailed.sent) console.error("[survey-mail]", mailed.reason)
+      await rememberSurvey(row)
       return Response.json({ success: true, data: { responseId: row.responseId } })
     } catch (error) {
       console.error("[survey]", error)
@@ -74,46 +119,38 @@ export async function handleEndyearSurveyPost(request: Request) {
   if (!mailed.sent) {
     return Response.json({ success: false, message: "Could not send the survey right now." }, { status: 503 })
   }
+  await rememberSurvey(asSurveyRow(parsed.data, responseId, submittedAt, isTest))
   return Response.json({ success: true, data: { responseId } })
 }
 
 export async function handleEndyearSurveyProgress(request: Request) {
   const parsed = parseSurveyProgress(await request.json().catch(() => ({})))
   if (!parsed.ok) return Response.json({ success: false }, { status: 400 })
-  if (!isMysqlConfigured()) return Response.json({ success: true })
   const isTest = surveyHostIsTest(request, parsed.data.isTest === true)
+  const now = new Date().toISOString()
+  await rememberSurveySession({
+    sessionId: parsed.data.sessionId,
+    screen: parsed.data.screen,
+    maxStep: parsed.data.step,
+    isTest,
+    startedAt: now,
+    lastSeenAt: now,
+    completedAt: parsed.data.completed ? now : "",
+  })
+  if (!isMysqlConfigured()) return Response.json({ success: true })
   try {
     await mysqlUpsertEndyearSurveyProgress({ ...parsed.data, isTest })
-    return Response.json({ success: true })
   } catch (error) {
-    if (isMysqlConnectError(error)) return Response.json({ success: true })
-    return Response.json({ success: false }, { status: 500 })
+    console.error("[survey-progress]", error)
   }
+  return Response.json({ success: true })
 }
 
 export async function handleEndyearSurveyAdminGet(request: Request) {
   const incoming = new URL(request.url)
   const format = incoming.searchParams.get("format")
-  if (!isMysqlConfigured()) {
-    if (format === "xls" || incoming.pathname.endsWith(".xls")) {
-      const xml = surveyWorkbookXml([], [])
-      const stamp = new Date().toISOString().slice(0, 10)
-      return new Response(xml, {
-        status: 200,
-        headers: {
-          "Content-Type": "application/vnd.ms-excel; charset=utf-8",
-          "Content-Disposition": `attachment; filename="customer-survey-2026-${stamp}.xls"`,
-          "Cache-Control": "private, no-store",
-        },
-      })
-    }
-    return Response.json({ success: true, data: [], sessions: [], report: surveyReport([]) })
-  }
   const includeTests = incoming.searchParams.get("tests") === "1"
-  const [rows, sessions] = await Promise.all([
-    mysqlListEndyearSurveys().catch(() => []),
-    mysqlListEndyearSurveySessions().catch(() => []),
-  ])
+  const { rows, sessions } = await mergedSurveyAdmin()
   if (format === "xls") {
     const visibleRows = includeTests ? rows : rows.filter((row) => !row.isTest)
     const visibleSessions = includeTests ? sessions : sessions.filter((session) => !session.isTest)
