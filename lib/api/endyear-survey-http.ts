@@ -1,3 +1,4 @@
+import { accordApiPath } from "@/lib/platform/backend-url"
 import {
   INTERACTION_LABELS,
   parseSurveyProgress,
@@ -18,6 +19,43 @@ import {
   mysqlUpsertEndyearSurveyProgress,
 } from "@/lib/platform/mysql"
 
+function surveyUnavailable() {
+  return Response.json({ success: false, message: "The survey is not available yet." }, { status: 503 })
+}
+
+async function surveyViaBackend(request: Request, path: string, init: RequestInit = {}) {
+  const url = new URL(accordApiPath(path))
+  new URL(request.url).searchParams.forEach((value, key) => {
+    if (key === "format") return
+    if (!url.searchParams.has(key)) url.searchParams.set(key, value)
+  })
+  try {
+    if (new URL(request.url).host === url.host) return surveyUnavailable()
+  } catch {
+    return surveyUnavailable()
+  }
+  const headers = new Headers(init.headers)
+  if (init.body && !headers.has("content-type")) headers.set("content-type", "application/json")
+  const cookie = request.headers.get("cookie")
+  if (cookie) headers.set("cookie", cookie)
+  const forwarded = await fetch(url, {
+    method: init.method || request.method,
+    headers,
+    body: init.body,
+    cache: "no-store",
+    redirect: "manual",
+  }).catch(() => null)
+  if (!forwarded) {
+    return Response.json({ success: false, message: "Could not save the survey right now." }, { status: 503 })
+  }
+  const responseHeaders = new Headers()
+  responseHeaders.set("content-type", forwarded.headers.get("content-type") || "application/json")
+  const disposition = forwarded.headers.get("content-disposition")
+  if (disposition) responseHeaders.set("content-disposition", disposition)
+  responseHeaders.set("cache-control", "private, no-store")
+  return new Response(forwarded.body, { status: forwarded.status, headers: responseHeaders })
+}
+
 export function surveyHostIsTest(request: Request, flagged: boolean) {
   if (flagged) return true
   const host = (request.headers.get("host") || "").toLowerCase()
@@ -27,8 +65,13 @@ export function surveyHostIsTest(request: Request, flagged: boolean) {
 export async function handleEndyearSurveyPost(request: Request) {
   const parsed = parseSurveySubmission(await request.json().catch(() => ({})))
   if (!parsed.ok) return Response.json({ success: false, message: parsed.message }, { status: 400 })
-  if (!isMysqlConfigured()) return Response.json({ success: false, message: "The survey is not available yet." }, { status: 503 })
   const isTest = surveyHostIsTest(request, parsed.data.isTest === true)
+  if (!isMysqlConfigured()) {
+    return surveyViaBackend(request, "/api/endyear-survey", {
+      method: "POST",
+      body: JSON.stringify({ ...parsed.data, isTest }),
+    })
+  }
   try {
     const row = await mysqlInsertEndyearSurvey({ ...parsed.data, isTest, sessionId: parsed.data.sessionId })
     const mailed = await sendMailTo({
@@ -53,8 +96,13 @@ export async function handleEndyearSurveyPost(request: Request) {
 export async function handleEndyearSurveyProgress(request: Request) {
   const parsed = parseSurveyProgress(await request.json().catch(() => ({})))
   if (!parsed.ok) return Response.json({ success: false }, { status: 400 })
-  if (!isMysqlConfigured()) return Response.json({ success: true })
   const isTest = surveyHostIsTest(request, parsed.data.isTest === true)
+  if (!isMysqlConfigured()) {
+    return surveyViaBackend(request, "/api/endyear-survey/progress", {
+      method: "POST",
+      body: JSON.stringify({ ...parsed.data, isTest }),
+    })
+  }
   try {
     await mysqlUpsertEndyearSurveyProgress({ ...parsed.data, isTest })
     return Response.json({ success: true })
@@ -65,11 +113,15 @@ export async function handleEndyearSurveyProgress(request: Request) {
 }
 
 export async function handleEndyearSurveyAdminGet(request: Request) {
+  const incoming = new URL(request.url)
+  const format = incoming.searchParams.get("format")
   if (!isMysqlConfigured()) {
-    return Response.json({ success: true, data: [], sessions: [], report: surveyReport([]) })
+    const path = format === "xls" || incoming.pathname.endsWith(".xls")
+      ? "/api/admin/endyear-surveys.xls"
+      : "/api/admin/endyear-surveys"
+    return surveyViaBackend(request, path)
   }
-  const includeTests = new URL(request.url).searchParams.get("tests") === "1"
-  const format = new URL(request.url).searchParams.get("format")
+  const includeTests = incoming.searchParams.get("tests") === "1"
   const [rows, sessions] = await Promise.all([
     mysqlListEndyearSurveys().catch(() => []),
     mysqlListEndyearSurveySessions().catch(() => []),
