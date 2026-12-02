@@ -7,8 +7,9 @@ import { manufacturerKey } from "@/lib/platform/partner-logos";
 export const instant = false;
 
 export const metadata = {
-  title: "Manufacturers",
-  description: "Manufacturers whose equipment is listed by Microvision Enterprises Ltd.",
+  title: "Laboratory equipment manufacturers in Kenya",
+  description:
+    "Manufacturers whose laboratory and medical equipment is supplied by Microvision Enterprises Ltd in Kenya, including chemistry, hematology, microscope and diagnostic systems.",
 };
 
 function matchKey(value: string) {

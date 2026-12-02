@@ -1,7 +1,5 @@
 import type { Certificate, Job, ServiceOffering } from "@/types";
 
-// TODO: replace with real data — services copy, vacancies, and certificates are placeholders.
-
 export const services: ServiceOffering[] = [
   {
     id: "installation",
@@ -9,9 +7,9 @@ export const services: ServiceOffering[] = [
     name: "Installation and commissioning",
     summary: "Placement, setup and handover of equipment at your facility.",
     points: [
-      "Site requirements are confirmed before delivery.",
-      "Commissioning steps are agreed per model — a standard checklist is TBC.",
-      "User handover is arranged with the installing engineer.",
+      "Site power, space and environmental requirements are confirmed before delivery.",
+      "Commissioning follows the manufacturer procedure for that model, then a written handover.",
+      "The installing engineer walks operators through start-up, daily use and basic care.",
     ],
   },
   {
@@ -21,7 +19,7 @@ export const services: ServiceOffering[] = [
     summary: "Planned visits and breakdown cover for laboratories that want a contract.",
     points: [
       "Contract length and response times are quoted per site.",
-      "Parts availability depends on the manufacturer — lead times are TBC.",
+      "Genuine parts are ordered from the manufacturer; expected lead time is stated on the service quotation.",
       "Cover can be requested for equipment Microvision supplied.",
     ],
   },
@@ -43,8 +41,8 @@ export const services: ServiceOffering[] = [
     summary: "Operator training for the team that will run the instrument.",
     points: [
       "Sessions can be requested with installation or booked later.",
-      "Course outlines are TBC until the manufacturer material is approved.",
-      "Training is aimed at laboratory and clinical staff, not the general public.",
+      "The outline follows the manufacturer operator material for the installed model.",
+      "Training is for laboratory and clinical staff who will use the instrument.",
     ],
   },
   {

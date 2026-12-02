@@ -43,7 +43,7 @@ export async function generateMetadata({
   const title = written || ranked?.title || product.name;
   const branded = Boolean(written && /microvision/i.test(written));
   const description = metaText(product.seo?.description?.trim() || ranked?.description || product.shortDescription);
-  const keywords = keywordList(product.seo?.keywords);
+  const keywords = keywordList(product.seo?.keywords) || ranked?.keywords;
   const image = product.photoUrl;
   const alt = product.seo?.imageAlt || product.name;
   return {
@@ -92,6 +92,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
   const maker = brandName;
   const url = absoluteUrl(`/product/${product.slug}`);
   const catalogueHref = catalogueDownloadHref({ id: product.id }, catalogues);
+  const ranked = rankedProductCopy(product, category?.name || "");
 
   return (
     <div className="mx-auto w-full max-w-[1600px] bg-white px-3 pt-6 pb-4 sm:px-6 lg:px-8 lg:py-10">
@@ -100,7 +101,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
           "@context": "https://schema.org",
           "@type": "Product",
           name: product.name,
-          description: metaText(product.seo?.description || product.shortDescription, 500),
+          description: metaText(product.seo?.description || ranked?.description || product.shortDescription, 500),
           sku: product.id,
           category: category?.name,
           image: product.photoUrl ? [absoluteUrl(product.photoUrl)] : undefined,

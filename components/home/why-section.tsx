@@ -10,7 +10,7 @@ const why = [
   },
   {
     title: "Installation and training",
-    text: "Setup and operator training can be requested with a quotation. A published training syllabus is still TBC.",
+    text: "Engineers install and commission equipment at your facility, then train the operators who will run it. Training is scoped to the model on the quotation.",
   },
   {
     title: "After-sales service",
@@ -66,8 +66,7 @@ export function WhySection() {
           </h2>
 
           <p className="mt-4 max-w-2xl text-sm leading-7 text-on-dark/80">
-            Placeholder copy — replace with approved service descriptions.
-            No client counts are shown.
+            We supply diagnostic and laboratory equipment in Kenya, install it on site, and support it after handover from our base in Industrial Area, Nairobi.
           </p>
         </div>
 

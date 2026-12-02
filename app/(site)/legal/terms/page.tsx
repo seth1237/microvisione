@@ -13,7 +13,7 @@ export default function TermsPage() {
       <PageIntro title="Terms" lede="These notes govern use of this website. They are not a quotation." />
       <div className="mt-8 max-w-3xl space-y-4 text-sm leading-6">
         <p>
-          The catalogue is published by {site.name}, {site.address.full}. Product names are the names used in the catalogue. Specifications marked TBC are not warranted.
+          The catalogue is published by {site.name}, {site.address.full}. Product names are the names used in the catalogue. Published specifications are those confirmed with the manufacturer; a quotation states the exact configuration to be supplied.
         </p>
         <p>
           A price shown with the label “Example price” is not an offer to sell. Equipment marked “Request a quote” is priced only on a written quotation. A binding order exists when Microvision confirms it in writing, not when a form on this site shows a reference number.

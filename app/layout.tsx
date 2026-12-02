@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { JsonLd } from "@/components/seo/json-ld";
+import { socialProfileUrls } from "@/lib/platform/socials";
 import { site } from "@/lib/site";
 import { palette, tokenCss } from "@/styles/tokens";
 import "./globals.css";
@@ -18,6 +19,15 @@ export const metadata: Metadata = {
     template: "%s | Microvision Enterprises Ltd",
   },
   description: site.positioning,
+  keywords: [
+    "Microvision Enterprises",
+    "Microvision Enterprises Ltd",
+    "Microvision Enterprises Limited",
+    "laboratory equipment suppliers in Kenya",
+    "medical equipment suppliers in Kenya",
+    "lab equipment suppliers in Nairobi",
+    "diagnostic equipment Kenya",
+  ],
   applicationName: site.shortName,
   openGraph: {
     type: "website",
@@ -64,9 +74,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             "@context": "https://schema.org",
             "@type": ["Organization", "MedicalBusiness"],
             name: site.name,
+            legalName: "Microvision Enterprises Limited",
+            alternateName: [
+              "Microvision",
+              "Microvision Enterprises",
+              "Microvision Enterprises Limited",
+              "Micro Vision Enterprises",
+              "Micro Vision Enterprises Ltd",
+              "Microvisione",
+              "Microvison",
+            ],
             url: site.url,
             telephone: site.phoneTel,
             email: site.email,
+            sameAs: socialProfileUrls(),
             description: site.positioning,
             areaServed: "KE",
             address: {

@@ -10,14 +10,14 @@ export const metadata = {
 export default function PrivacyPage() {
   return (
     <Container className="py-8">
-      <PageIntro title="Privacy notice" lede="This notice describes the demonstration site. It will need a review before a live database is connected." />
+      <PageIntro title="Privacy notice" lede="How we use the details you send on this website, in line with the Kenya Data Protection Act, 2019." />
       <div className="mt-8 max-w-3xl space-y-4 text-sm leading-6">
         <p>
-          {site.name} is the organisation named on the enquiry forms. The phone number for privacy questions is {site.phoneDisplay}. The published email address is still a placeholder.
+          {site.name} is the organisation named on the enquiry forms. Privacy questions can be sent to {site.email} or raised on {site.phoneDisplay}.
         </p>
         <h2 className="pt-2 text-xl">What the forms ask for</h2>
         <p>
-          Quote, contact, service, career and checkout forms ask for your name, organisation, role, Kenyan phone number, email, location and notes. Career applications can include a file name. On this build the file is not uploaded to a server.
+          Quote, contact, service and career forms ask for your name, organisation, role, Kenyan phone number, email, location and notes. Career applications may include a CV file.
         </p>
         <h2 className="pt-2 text-xl">Kenya Data Protection Act, 2019</h2>
         <p>
@@ -25,10 +25,10 @@ export default function PrivacyPage() {
         </p>
         <h2 className="pt-2 text-xl">What stays in this browser</h2>
         <p>
-          The quote basket, cart, wishlist, compare list, cookie choice and demonstration account are stored in local storage on your device. They are not sent to Microvision until a backend is connected. You can clear them in your browser settings.
+          The quote basket, wishlist, compare list and cookie choice can be stored in this browser. Submitted forms are sent to Microvision so we can reply. You can clear local storage in your browser settings.
         </p>
         <p>
-          This build does not run advertising cookies and does not sell personal data. A future production site should record the actual processors, retention periods and cross-border transfers before it goes live.
+          This site does not run advertising cookies and does not sell personal data. Enquiry records are kept so we can complete the request and meet our legal duties.
         </p>
       </div>
     </Container>

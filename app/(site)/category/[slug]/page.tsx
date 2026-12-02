@@ -4,6 +4,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getCategories, getCategoryBySlug, getProducts } from "@/lib/api/products";
 import { catalogueMetadata } from "@/lib/seo";
+import { categorySeo } from "@/lib/platform/seo";
 import { absoluteUrl } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -19,10 +20,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const category = await getCategoryBySlug(slug);
   if (!category) return { title: "Category" };
+  const seo = categorySeo(category.slug, category.name);
   return catalogueMetadata({
     basePath: `/category/${category.slug}`,
-    title: `${category.name} in Kenya`,
-    description: category.description,
+    title: seo.title,
+    description: seo.description,
+    keywords: [category.name, `${category.name} in Kenya`, "laboratory equipment suppliers in Kenya"],
     searchParams: Promise.resolve({}),
     lockedCategory: category.slug,
   });
@@ -47,14 +50,15 @@ export default async function CategoryPage({
   ];
 
   const pageUrl = absoluteUrl(`/category/${category.slug}`);
+  const seo = categorySeo(category.slug, category.name);
   return (
     <section className="bg-[#F8FAFC] py-4 sm:py-8" aria-labelledby="category-heading">
       <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: `${category.name} in Kenya`,
-          description: category.description,
+          name: seo.title,
+          description: seo.description,
           url: pageUrl,
         }}
       />

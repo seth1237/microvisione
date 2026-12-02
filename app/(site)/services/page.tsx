@@ -5,9 +5,14 @@ import { PageIntro } from "@/components/ui/page-intro";
 import { getServices } from "@/lib/api/content";
 
 export const metadata = {
-  title: "Services",
+  title: "Laboratory equipment service and support in Kenya",
   description:
-    "Installation, maintenance, calibration, training and biomedical support from Microvision Enterprises Ltd in Nairobi.",
+    "Installation, maintenance, calibration, training and biomedical support for laboratory and medical equipment from Microvision Enterprises Ltd in Nairobi, Kenya.",
+  keywords: [
+    "laboratory equipment suppliers in Kenya",
+    "medical equipment suppliers in Kenya",
+    "diagnostic equipment suppliers",
+  ],
 };
 
 export default async function ServicesPage() {

@@ -8,9 +8,15 @@ import { liveCertifications } from "@/lib/api/certifications";
 export const instant = false;
 
 export const metadata = {
-  title: "About",
+  title: "About Microvision Enterprises Limited",
   description:
-    "Microvision Enterprises Limited is a registered private company in Kenya, importing and trading medical equipment and hospital supplies since 2008.",
+    "Microvision Enterprises Limited (Microvision Enterprises Ltd) is a registered private company in Kenya, importing and supplying laboratory and medical equipment from Loipi Plaza, Industrial Area, Nairobi, since 2008.",
+  keywords: [
+    "Microvision Enterprises Limited",
+    "overview of the company",
+    "laboratory equipment suppliers in Kenya",
+    "medical equipment companies in Kenya",
+  ],
 };
 
 export default async function AboutPage() {

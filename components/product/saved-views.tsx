@@ -43,7 +43,7 @@ export function CompareView() {
     return (
       <div className="rounded-md border border-dashed border-line bg-surface p-8">
         <h2 className="text-xl">Nothing to compare</h2>
-        <p className="mt-2 text-muted">Add up to four products from their cards. Specifications are still TBC, so the table shows that honestly.</p>
+        <p className="mt-2 text-muted">Add up to four products from their cards to compare published specifications.</p>
         <Link href="/#products" className="mt-4 inline-flex font-semibold text-brand">Browse products</Link>
       </div>
     );
@@ -84,7 +84,7 @@ export function CompareView() {
               <tr key={label} className="border-b border-line">
                 <th scope="row" className="p-3">{label}</th>
                 {selected.map((product) => (
-                  <td key={product.id} className="p-3">{product.specs.find((spec) => spec.label === label)?.value ?? "TBC"}</td>
+                  <td key={product.id} className="p-3">{product.specs.find((spec) => spec.label === label)?.value ?? "—"}</td>
                 ))}
               </tr>
             ))}

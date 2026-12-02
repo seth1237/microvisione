@@ -5,8 +5,14 @@ import { PageIntro } from "@/components/ui/page-intro";
 import { site } from "@/lib/site";
 
 export const metadata = {
-  title: "Contact",
-  description: `Contact Microvision Enterprises Ltd at ${site.address.full}, or call ${site.phoneDisplay}.`,
+  title: "Microvision Enterprises Ltd address in Nairobi",
+  description: `Contact Microvision Enterprises Ltd at ${site.address.full}, or call ${site.phoneDisplay}. Laboratory and medical equipment suppliers in Kenya.`,
+  keywords: [
+    "Microvision address",
+    "Microvision Enterprises Ltd Nairobi",
+    "laboratory equipment suppliers in Nairobi",
+    "medical equipment suppliers in Nairobi",
+  ],
 };
 
 export default function ContactPage() {

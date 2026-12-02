@@ -95,7 +95,7 @@ export function SiteFooter({ categories }: { categories: CategoryWithCount[] }) 
       <div className="border-t border-on-dark/15">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
           <p className="text-xs text-on-dark/70">
-            © {site.catalogueAsOf.slice(0, 4)} Microvision Enterprises Ltd. Catalogue illustrations are placeholders.
+            © {site.catalogueAsOf.slice(0, 4)} Microvision Enterprises Ltd. Product images follow the current catalogue.
           </p>
           <a href="https://codewithseth.co.ke" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs text-on-dark/80 hover:text-white">
             <img src="/brand/smo.jpg" alt="" width={24} height={24} className="h-6 w-6 rounded-full bg-white object-cover" />

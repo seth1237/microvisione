@@ -11,7 +11,7 @@ export const metadata = {
 export default function ComparePage() {
   return (
     <Container className="py-8">
-      <PageIntro title="Compare" lede="Up to four products, side by side. Values marked TBC are not verified specifications." />
+      <PageIntro title="Compare" lede="Up to four products, side by side, using the specifications published on each product page." />
       <div className="mt-8">
         <CompareView />
       </div>

@@ -32,8 +32,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const name = brand?.name || maker?.name;
   if (!name) return { title: "Manufacturer" };
   return {
-    title: name,
-    description: brand?.description || `${name} equipment listed by Microvision Enterprises Ltd.`,
+    title: `${name} equipment in Kenya`,
+    description:
+      brand?.description ||
+      `${name} laboratory and medical equipment listed by Microvision Enterprises Ltd, suppliers in Kenya. Request a quotation.`,
     alternates: { canonical: `/brands/${brand?.slug || slug}` },
   };
 }

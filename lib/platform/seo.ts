@@ -186,13 +186,117 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
     lede: 'Tools and equipment used by biomedical engineering teams.',
     heading: 'Biomedical engineering',
   },
+  'chemistry-analyzers': {
+    title: 'Chemistry analyzers in Kenya',
+    description:
+      'Clinical chemistry analyzers in Kenya, including Chem 200, Chem 400, PICCOLO CHEM, SAT 450 and Spotchem dry chemistry systems. Request a quotation from Microvision Enterprises Ltd.',
+    h1: 'Chemistry Analyzers',
+    lede: 'Clinical chemistry analyzers listed for hospital and laboratory use in Kenya.',
+    heading: 'Wet and dry chemistry',
+  },
+  'hematology-analyzers': {
+    title: 'Hematology analyzers in Kenya',
+    description:
+      'Hematology analyzers in Kenya, including Mythic 18, Mythic 60 and Mythic 70. Full haemogram equipment from Microvision Enterprises Ltd. Request a quotation.',
+    h1: 'Hematology Analyzers',
+    lede: 'Hematology analyzers listed for laboratories in Kenya.',
+    heading: 'Full haemogram systems',
+  },
+  microscopes: {
+    title: 'Microscopes in Kenya',
+    description:
+      'Laboratory and light microscopes in Kenya, including Magnus MX21i, Magnus Icon and Magnus Theia. Microscope dealers at Microvision Enterprises Ltd. Request a quotation.',
+    h1: 'Microscopes',
+    lede: 'Laboratory microscopes listed for teaching, clinical and bench use in Kenya.',
+    heading: 'Laboratory microscopes',
+  },
+  'hemoglobin-meters': {
+    title: 'HB meters and haemoglobin machines in Kenya',
+    description:
+      'HB meters, haemoglobin meters and portable hemoglobin test machines from Microvision Enterprises Ltd in Kenya. Request current pricing on a quotation.',
+    h1: 'Hemoglobin Meters',
+    lede: 'Hemoglobin meters for point-of-care and laboratory use in Kenya.',
+    heading: 'HB and haemoglobin meters',
+  },
+  'blood-glucose-meters': {
+    title: 'Glucometers and blood sugar machines in Kenya',
+    description:
+      'Bioland glucometers, blood sugar machines and glucose monitors from Microvision Enterprises Ltd in Kenya. Request a quotation.',
+    h1: 'Blood Glucose Meters',
+    lede: 'Blood glucose meters listed for clinics and home monitoring in Kenya.',
+    heading: 'Glucose meters',
+  },
+  'electrolyte-analyzers': {
+    title: 'Electrolyte analyzers in Kenya',
+    description:
+      'Electrolyte analyzers in Kenya, including Eaglenos and Spotchem EL. Laboratory equipment suppliers: Microvision Enterprises Ltd.',
+    h1: 'Electrolyte Analyzers',
+    lede: 'Electrolyte analyzers listed for hospital and laboratory use in Kenya.',
+    heading: 'Electrolyte systems',
+  },
+  'blood-gas-analyzers': {
+    title: 'Blood gas analyzers in Kenya',
+    description:
+      'Blood gas analyzers from Microvision Enterprises Ltd in Kenya, including Eaglenos systems. Request a quotation.',
+    h1: 'Blood Gas Analyzers',
+    lede: 'Blood gas analyzers for critical care and laboratory use in Kenya.',
+    heading: 'Blood gas systems',
+  },
+  'ultrasound-machines': {
+    title: 'Ultrasound machines in Kenya',
+    description:
+      'Ultrasound machines in Kenya, including DUS 60 and Edan systems from Microvision Enterprises Ltd. Probe options confirmed on quotation.',
+    h1: 'Ultrasound Machines',
+    lede: 'Ultrasound machines listed for clinical facilities in Kenya.',
+    heading: 'Ultrasound systems',
+  },
+  'coagulation-hemostasis': {
+    title: 'Coagulometers in Kenya',
+    description:
+      'Coagulation analyzers in Kenya, including COAG 4D and Qlabs systems from Microvision Enterprises Ltd. Request a quotation.',
+    h1: 'Coagulation & Hemostasis Analyzers',
+    lede: 'Coagulation and hemostasis analyzers listed in the catalogue.',
+    heading: 'Coagulation systems',
+  },
+  'chemiluminescence-analyzers': {
+    title: 'iFlash immunoassay analyzers in Kenya',
+    description:
+      'Chemiluminescence immunoassay analyzers in Kenya, including iFlash 1800 and iFlash 1200, from Microvision Enterprises Ltd.',
+    h1: 'Chemiluminescence Analyzers',
+    lede: 'Chemiluminescence immunoassay analyzers listed for diagnostic laboratories.',
+    heading: 'Immunoassay systems',
+  },
+  'urine-analyzers': {
+    title: 'Urine analyzers in Kenya',
+    description:
+      'Urine analyzers in Kenya, including Aution 11, from Microvision Enterprises Ltd. Request a quotation.',
+    h1: 'Urine Analyzers',
+    lede: 'Urine analyzers listed in the Microvision catalogue.',
+    heading: 'Urinalysis systems',
+  },
+  centrifuges: {
+    title: 'Laboratory centrifuges in Kenya',
+    description:
+      'Laboratory centrifuges from Microvision Enterprises Ltd, laboratory equipment suppliers in Kenya. Request a quotation.',
+    h1: 'Centrifuges',
+    lede: 'Laboratory centrifuges listed in the catalogue.',
+    heading: 'Centrifuges',
+  },
+  'immunofluorescence-analyzers': {
+    title: 'Fluorecare and immunofluorescence analyzers in Kenya',
+    description:
+      'Immunofluorescence analyzers in Kenya, including Fluorecare, from Microvision Enterprises Ltd. Request a quotation.',
+    h1: 'Immunofluorescence Analyzers',
+    lede: 'Immunofluorescence analyzers for diagnostic laboratories.',
+    heading: 'Immunofluorescence',
+  },
 }
 
 export function categorySeo(slug: string, name: string): CategorySeo {
   return (
     CATEGORY_SEO[slug] || {
-      title: `${name} | Medical Equipment Kenya`,
-      description: `${name} from ${COMPANY.name} for hospitals and clinics in Kenya. Browse the catalogue and request a quote.`,
+      title: `${name} in Kenya`,
+      description: `${name} from ${COMPANY.name}, laboratory equipment suppliers in Kenya. Request a quotation.`,
       h1: name,
       lede: `${name} currently listed for hospitals and clinics in Kenya.`,
       heading: `Products in ${name}`,
@@ -343,8 +447,16 @@ export function organizationJsonLd() {
         '@type': ['Organization', 'MedicalBusiness', 'LocalBusiness'],
         '@id': `${COMPANY.url}/#organization`,
         name: COMPANY.name,
-        legalName: COMPANY.name,
-        alternateName: [COMPANY.shortName],
+        legalName: 'Microvision Enterprises Limited',
+        alternateName: [
+          COMPANY.shortName,
+          'Microvision Enterprises',
+          'Microvision Enterprises Limited',
+          'Micro Vision Enterprises',
+          'Micro Vision Enterprises Ltd',
+          'Microvisione',
+          'Microvison',
+        ],
         url: COMPANY.url,
         logo: absoluteUrl(COMPANY.logo),
         image: absoluteUrl(COMPANY.logo),
