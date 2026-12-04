@@ -1,8 +1,5 @@
 import app from "../../../backend/src/app";
 
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
-
 function handle(request: Request) {
   return app.fetch(request);
 }

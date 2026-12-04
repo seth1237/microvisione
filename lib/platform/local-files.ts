@@ -43,19 +43,19 @@ export async function writeStoredDocument(input: {
   const stem = safeSegment(input.filename.replace(/\.[^.]+$/, ''))
   const relativePath = `${safeSegment(input.kind)}/${Date.now()}-${randomUUID().slice(0, 8)}-${stem}${ext}`
   const abs = resolveStoredPath(relativePath)
-  await mkdir(dirname(abs), { recursive: true })
-  await writeFile(abs, input.buffer)
+  await mkdir(/* turbopackIgnore: true */ dirname(abs), { recursive: true })
+  await writeFile(/* turbopackIgnore: true */ abs, input.buffer)
   return relativePath
 }
 
 export async function readStoredDocument(relativePath: string) {
-  return readFile(resolveStoredPath(relativePath))
+  return readFile(/* turbopackIgnore: true */ resolveStoredPath(relativePath))
 }
 
 export async function deleteStoredDocument(relativePath: string) {
   if (!relativePath) return
   try {
-    await unlink(resolveStoredPath(relativePath))
+    await unlink(/* turbopackIgnore: true */ resolveStoredPath(relativePath))
   } catch {
     // already removed
   }

@@ -21,6 +21,7 @@ import {
   type SearchHistoryRow,
   type SearchReport,
 } from '@/lib/platform/search-analytics'
+import { wallClock } from '@/lib/platform/clock'
 import { deleteStoredDocument, isDocumentKind, readStoredDocument, writeStoredDocument } from '@/lib/platform/local-files'
 import { randomUUID } from 'node:crypto'
 import {
@@ -161,7 +162,7 @@ function mysqlUnreachableError() {
 function markMysqlDown(error: unknown) {
   if (!isMysqlConnectError(error)) return
   const state = mysqlState()
-  state.downUntil = Date.now() + 20_000
+  state.downUntil = wallClock() + 20_000
   if (state.loggedDown) return
   state.loggedDown = true
   console.error(`MySQL unreachable (${(error as { code?: string }).code}). Retrying in 20s.`)
@@ -182,7 +183,7 @@ async function resetMysqlPool() {
 async function getPool(): Promise<Pool> {
   if (!isMysqlConfigured()) throw new Error('MySQL is not configured')
   const state = mysqlState()
-  if (Date.now() < state.downUntil) throw mysqlUnreachableError()
+  if (wallClock() < state.downUntil) throw mysqlUnreachableError()
   if (state.pool && !state.warmPromise) return state.pool
   if (state.warmPromise) return state.warmPromise
 
@@ -2756,13 +2757,13 @@ export async function mysqlListClientInterestBoard(): Promise<ClientInterestRow[
 
 export async function mysqlIsLocalCatalogReady() {
   const state = mysqlState()
-  if (state.localCatalogReady && Date.now() - state.localCatalogReady.at < 30_000) {
+  if (state.localCatalogReady && wallClock() - state.localCatalogReady.at < 30_000) {
     return state.localCatalogReady.ready
   }
   const count = await mysqlCountCatalogProducts().catch(() => 0)
   const ready = count > 0
   if (ready) void mysqlSetLocalCatalogReady(true)
-  state.localCatalogReady = { at: Date.now(), ready }
+  state.localCatalogReady = { at: wallClock(), ready }
   return ready
 }
 
@@ -2771,13 +2772,14 @@ export async function mysqlSetLocalCatalogReady(ready: boolean) {
   const pool = await getPool()
   await pool.query(
     `UPDATE accord_nx_site_settings SET use_local_catalog = ?, updated_at = ? WHERE id = ?`,
-    [ready ? 1 : 0, new Date(), 'default'],
+    [ready ? 1 : 0, new Date(wallClock()), 'default'],
   )
-  mysqlState().localCatalogReady = { at: Date.now(), ready }
+  mysqlState().localCatalogReady = { at: wallClock(), ready }
 }
 
-function nairobiDate(value = new Date()) {
-  return value.toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' })
+function nairobiDate(value?: Date) {
+  const date = value || new Date(wallClock())
+  return date.toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' })
 }
 
 export function sanitizeVisitPath(value: unknown) {

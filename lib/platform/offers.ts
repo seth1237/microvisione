@@ -1,3 +1,4 @@
+import { wallClock } from '@/lib/platform/clock'
 import type { CatalogProduct } from '@/lib/platform/catalog'
 import type { Offer, OfferProductPrice } from '@/lib/platform/content'
 
@@ -36,14 +37,14 @@ export function offerPriceForProduct(offer: Offer, productId?: string) {
   return { price, compareAt, showPrice }
 }
 
-export function isOfferLive(offer: Offer, now = Date.now()) {
+export function isOfferLive(offer: Offer, now = wallClock()) {
   if (!offer.published) return false
-  const start = new Date(offer.startDate).getTime()
-  const end = new Date(offer.endDate).getTime()
+  const start = Date.parse(offer.startDate)
+  const end = Date.parse(offer.endDate)
   return (!start || Number.isNaN(start) || start <= now) && (!end || Number.isNaN(end) || end >= now)
 }
 
-export function isOfferHeaderLive(offer: Offer, now = Date.now()) {
+export function isOfferHeaderLive(offer: Offer, now = wallClock()) {
   return Boolean(offer.showHeader) && isOfferLive(offer, now)
 }
 

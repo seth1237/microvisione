@@ -29,13 +29,12 @@ import {
   mysqlUpdateProductDetails,
 } from '@/lib/platform/mysql'
 import { featuresToHtml, parseProductCsv, type ProductCsvImportResult } from '@/lib/platform/product-csv'
+import { monotonicMs } from '@/lib/platform/clock'
 
 async function loadRawProducts(): Promise<CatalogProduct[]> {
   if (!isMysqlConfigured()) return []
   try {
-    const local = await mysqlListCatalogProducts()
-    if (local.length) void mysqlSetLocalCatalogReady(true)
-    return local
+    return await mysqlListCatalogProducts()
   } catch {
     const cached = lastCatalog() || (await readDevCatalogCache())
     return cached?.products.length ? cached.products : []
@@ -113,7 +112,7 @@ async function loadCatalog(key: string, categoryIds?: string[], includeHidden = 
   }
 
   if (catalog.products.length) {
-    catalogMemoState().memo = { key, at: Date.now(), catalog }
+    catalogMemoState().memo = { key, at: monotonicMs(), catalog }
     if (!includeHidden && !categoryIds?.length) await writeDevCatalogCache(catalog)
     return catalog
   }
@@ -129,7 +128,7 @@ export async function getCatalog(categoryIds?: string[], options?: { includeHidd
   const includeHidden = Boolean(options?.includeHidden)
   const key = `${categoryIds?.slice().sort().join(',') || ''}|h:${includeHidden ? 1 : 0}`
   const state = catalogMemoState()
-  if (state.memo && state.memo.key === key && Date.now() - state.memo.at < CATALOG_TTL_MS) {
+  if (state.memo && state.memo.key === key && monotonicMs() - state.memo.at < CATALOG_TTL_MS) {
     return state.memo.catalog
   }
 
@@ -139,7 +138,7 @@ export async function getCatalog(categoryIds?: string[], options?: { includeHidd
       ...cached,
       products: cached.products.filter((product) => !product.hidden),
     }
-    state.memo = { key, at: Date.now(), catalog: publicCached }
+    state.memo = { key, at: monotonicMs(), catalog: publicCached }
     if (!state.inflight.has(key)) {
       const refresh = loadCatalog(key, categoryIds, includeHidden).finally(() => {
         state.inflight.delete(key)
