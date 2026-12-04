@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { accordApiUrl } from "./lib/platform/backend-url";
+import { accordApiUrl, apiHostIsLocal } from "./lib/platform/backend-url";
 import { legacyRedirectSources } from "./lib/platform/legacy-paths";
 
 const apiUrl = accordApiUrl();
@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
+    // Same-server: Next handles /api in-process. Rewriting to a dead nginx
+    // upstream (or 127.0.0.1 that is not listening) is what produced 502s.
+    if (apiHostIsLocal()) return [];
     return [
       { source: "/api", destination: `${apiUrl}/api` },
       { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
@@ -36,9 +39,13 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
     qualities: [60, 75],
     remotePatterns: [
+      { protocol: "https", hostname: "www.microvisione.com", pathname: "/api/media/**" },
+      { protocol: "https", hostname: "microvisione.com", pathname: "/api/media/**" },
       { protocol: "https", hostname: "micro.codewithseth.co.ke", pathname: "/api/media/**" },
       { protocol: "http", hostname: "127.0.0.1", port: "4000", pathname: "/api/media/**" },
+      { protocol: "http", hostname: "127.0.0.1", port: "4005", pathname: "/api/media/**" },
       { protocol: "http", hostname: "localhost", port: "4000", pathname: "/api/media/**" },
+      { protocol: "http", hostname: "localhost", port: "4005", pathname: "/api/media/**" },
     ],
   },
   turbopack: {

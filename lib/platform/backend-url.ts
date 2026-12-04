@@ -24,30 +24,46 @@ function envApiUrl() {
   return normalizeApiUrl(process.env.MICROVISION_API_URL || process.env.ACCORD_API_URL || '')
 }
 
-function productionRuntime() {
-  return process.env.NODE_ENV === 'production' || process.env.VERCEL === '1'
+function onVercel() {
+  return process.env.VERCEL === '1'
 }
 
 export function accordApiUrl() {
   const fromEnv = envApiUrl()
   if (fromEnv) {
     try {
-      if (!(productionRuntime() && isLocalHost(new URL(fromEnv).hostname))) return fromEnv
+      const local = isLocalHost(new URL(fromEnv).hostname)
+      if (local && onVercel()) {
+        // Vercel cannot reach 127.0.0.1 on the VPS.
+      } else {
+        return fromEnv
+      }
     } catch {
       return fromEnv
     }
   }
-  return productionRuntime() ? DEPLOYED_ACCORD_API_URL : LOCAL_ACCORD_API_URL
+  return onVercel() ? DEPLOYED_ACCORD_API_URL : LOCAL_ACCORD_API_URL
+}
+
+export function apiHostIsLocal() {
+  try {
+    return isLocalHost(new URL(accordApiUrl()).hostname)
+  } catch {
+    return true
+  }
+}
+
+function apiIsPublicHost() {
+  return !apiHostIsLocal()
 }
 
 /** The public site reads the catalogue from the API. MySQL on this process is not required. */
 export function catalogueApiSelected() {
+  if (envApiUrl()) return true
+  if (onVercel()) return true
+  if (process.env.NODE_ENV === 'production') return true
   if (process.env.MYSQL_HOST && process.env.MYSQL_USER && process.env.MYSQL_DATABASE) return true
-  try {
-    return !isLocalHost(new URL(accordApiUrl()).hostname)
-  } catch {
-    return false
-  }
+  return apiIsPublicHost()
 }
 
 export function publicAssetUrl(value: string | null | undefined) {
@@ -55,7 +71,11 @@ export function publicAssetUrl(value: string | null | undefined) {
   if (!url) return undefined
   if (/^(https?:|data:|blob:)/i.test(url)) return url
   if (url.startsWith('//')) return `https:${url}`
-  if (url.startsWith('/')) return `${accordApiUrl()}${url}`
+  if (url.startsWith('/')) {
+    // Keep /api/media/... relative when the API is on this machine so browsers
+    // hit www.microvisione.com (nginx/Next) instead of 127.0.0.1.
+    return apiIsPublicHost() ? `${accordApiUrl()}${url}` : url
+  }
   return url
 }
 

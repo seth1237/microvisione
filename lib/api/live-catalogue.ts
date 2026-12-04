@@ -4,6 +4,8 @@ import { cacheLife } from "next/cache";
 import { brands as knownBrands } from "@/data/brands";
 import { categories as knownCategories } from "@/data/categories";
 import { accordApiPath, catalogueApiSelected, publicAssetUrl } from "@/lib/platform/backend-url";
+import { getCatalog } from "@/lib/platform/catalog-data";
+import { isMysqlConfigured } from "@/lib/platform/mysql";
 import { readProductExtras } from "@/lib/platform/product-extras";
 import { parseEventBody } from "@/lib/platform/event-body";
 import type { BrandWithCount, CatalogueEvent, CategoryWithCount, Job, Offer, Product, SearchHit } from "@/types";
@@ -174,12 +176,10 @@ export async function liveProductBySlug(slug: string): Promise<Product | null> {
   return catalogue?.products.find((product) => product.slug === slug) ?? null;
 }
 
-export async function liveCatalogue() {
-  if (!catalogueApiSelected()) return null;
-  const payload = await apiJson<{ catalog?: { products?: LiveProduct[]; categories?: LiveCategory[] } }>("/api/catalog");
-  const products = (payload?.catalog?.products || []).map(toProduct);
+function catalogueFromLive(liveProducts: LiveProduct[], liveCategories: LiveCategory[]) {
+  const products = liveProducts.map(toProduct);
   if (!products.length) return null;
-  const categories: CategoryWithCount[] = (payload?.catalog?.categories || []).map((category) => {
+  const categories: CategoryWithCount[] = liveCategories.map((category) => {
     const known = knownCategories.find((entry) => entry.slug === category.slug || entry.name === category.name);
     return {
       id: known?.id || category.slug || category._id,
@@ -211,6 +211,27 @@ export async function liveCatalogue() {
     categoryId: product.categoryId,
   }));
   return { products, categories, brands, searchIndex };
+}
+
+export async function liveCatalogue() {
+  if (isMysqlConfigured()) {
+    const catalog = await getCatalog().catch(() => null);
+    if (catalog?.products.length) {
+      return catalogueFromLive(
+        catalog.products,
+        catalog.categories.map((category) => ({
+          _id: category._id,
+          name: category.name,
+          slug: category.slug,
+          count: category.count,
+          description: category.description,
+        })),
+      );
+    }
+  }
+  if (!catalogueApiSelected()) return null;
+  const payload = await apiJson<{ catalog?: { products?: LiveProduct[]; categories?: LiveCategory[] } }>("/api/catalog");
+  return catalogueFromLive(payload?.catalog?.products || [], payload?.catalog?.categories || []);
 }
 
 export async function liveOffers(): Promise<Offer[] | null> {
