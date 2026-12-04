@@ -11,9 +11,9 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@hono/node-server": "^1.19.6",
+    "@hono/node-server": "^2.1.11",
     "dotenv": "^17.2.3",
-    "hono": "^4.10.6",
+    "hono": "^4.13.23",
     "tsx": "^4.21.0"
   }
 }
