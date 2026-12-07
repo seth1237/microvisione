@@ -6,6 +6,7 @@ import { categories as knownCategories } from "@/data/categories";
 import { accordApiPath, catalogueApiSelected, publicAssetUrl } from "@/lib/platform/backend-url";
 import { getCatalog } from "@/lib/platform/catalog-data";
 import { isMysqlConfigured } from "@/lib/platform/mysql";
+import { seedMicrovisionCatalogue } from "@/lib/platform/seed-catalogue";
 import { readProductExtras } from "@/lib/platform/product-extras";
 import { parseEventBody } from "@/lib/platform/event-body";
 import type { BrandWithCount, CatalogueEvent, CategoryWithCount, Job, Offer, Product, SearchHit } from "@/types";
@@ -215,6 +216,7 @@ function catalogueFromLive(liveProducts: LiveProduct[], liveCategories: LiveCate
 
 export async function liveCatalogue() {
   if (isMysqlConfigured()) {
+    await seedMicrovisionCatalogue().catch(() => undefined);
     const catalog = await getCatalog().catch(() => null);
     if (catalog?.products.length) {
       return catalogueFromLive(

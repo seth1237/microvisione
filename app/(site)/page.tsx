@@ -14,12 +14,14 @@ export const metadata = {
   title: { absolute: homeTitle },
   description: site.positioning,
   keywords: [
+    "Microvision Enterprises",
     "Microvision Enterprises Ltd",
-    "Microvision Enterprises Limited",
+    "liasys",
+    "chem 200",
+    "piccolo chem",
+    "hypocount",
     "laboratory equipment suppliers in Kenya",
-    "medical equipment suppliers in Kenya",
-    "lab equipment suppliers in Nairobi",
-    "diagnostic laboratory equipment",
+    "clinical chemistry analyzers",
   ],
   alternates: { canonical: "/" },
   openGraph: {

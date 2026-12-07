@@ -1949,8 +1949,21 @@ export async function mysqlGetCatalogProduct(id: string) {
   const pool = await getPool()
   const [rows] = await pool.query<CatalogProductRow[]>(
     `SELECT ${CATALOG_PRODUCT_COLUMNS}
-     FROM accord_nx_products WHERE id = ? LIMIT 1`,
-    [productId],
+     FROM accord_nx_products WHERE id = ? OR slug = ? LIMIT 1`,
+    [productId, productId],
+  )
+  return rows[0] ? mapCatalogProductRow(rows[0]) : null
+}
+
+export async function mysqlGetCatalogProductBySlug(slug: string) {
+  const value = String(slug || '').trim()
+  if (!value) return null
+  await ensureMysqlSchema()
+  const pool = await getPool()
+  const [rows] = await pool.query<CatalogProductRow[]>(
+    `SELECT ${CATALOG_PRODUCT_COLUMNS}
+     FROM accord_nx_products WHERE slug = ? LIMIT 1`,
+    [value],
   )
   return rows[0] ? mapCatalogProductRow(rows[0]) : null
 }

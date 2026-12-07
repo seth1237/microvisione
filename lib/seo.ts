@@ -71,22 +71,47 @@ const RANKED_PRODUCT_SEO: Record<string, { title: string; description: string; k
     keywords: ["chem 100", "chem 100 new", "clinical chemistry analyzer Kenya"],
   },
   "chem-200": {
-    title: "Chem 200 chemistry analyzer in Kenya",
+    title: "Gesan Chem 200 chemistry analyzer in Kenya",
     description:
-      "Chem 200 (Gesan Chem 200) biochemistry analyzer from Microvision Enterprises Ltd in Kenya. Request a quotation for specification and delivery.",
-    keywords: ["chem 200", "chem200", "gesan chem 200", "biochemistry analyzer price in Kenya"],
+      "Gesan Chem 200 (Chem 200) clinical chemistry analyzer in Kenya from Microvision Enterprises Ltd. Biochemistry analyzer quotation on request — no website price list.",
+    keywords: [
+      "chem 200",
+      "chem200",
+      "gesan chem 200",
+      "biochemistry analyzer price in Kenya",
+      "clinical chemistry analyzer machine",
+      "fully automated chemistry analyzer",
+    ],
+  },
+  "chem-300-plus": {
+    title: "Chem 300 Plus chemistry analyzer in Kenya",
+    description:
+      "Chem 300 Plus clinical chemistry analyzer from Microvision Enterprises Ltd in Kenya. Request a quotation — specifications confirmed with the offer.",
+    keywords: ["chem 300 plus", "gesan chem 300", "clinical chemistry analyzers"],
+  },
+  "chem-600": {
+    title: "Gesan Chem 600 chemistry analyzer in Kenya",
+    description:
+      "Gesan Chem 600 clinical chemistry analyzer from Microvision Enterprises Ltd in Kenya. Request a written quote.",
+    keywords: ["gesan chem 600", "chem 600", "clinical chemistry analyzers", "fully automated chemistry analyzer"],
   },
   "chem-400": {
     title: "Chem 400 chemistry analyzer in Kenya",
     description:
-      "Chem 400 clinical chemistry analyzer supplied by Microvision Enterprises Ltd in Kenya. Ask for a written quote.",
-    keywords: ["chem 400", "chem400", "clinical chemistry analyzers"],
+      "Chem 400 (chem400) clinical chemistry analyzer supplied by Microvision Enterprises Ltd in Kenya. Request a written quote.",
+    keywords: ["chem 400", "chem400", "clinical chemistry analyzers", "clinical chemistry analysers"],
   },
   "piccolo-chem": {
     title: "PICCOLO CHEM analyzer in Kenya",
     description:
-      "PICCOLO CHEM chemistry analyzer from Microvision Enterprises Ltd, medical and laboratory equipment suppliers in Kenya.",
-    keywords: ["piccolo chem", "piccolo chemistry analyzer", "piccolo xpress chemistry analyzer"],
+      "PICCOLO CHEM dry chemistry analyzer from Microvision Enterprises Ltd in Kenya. Clinical chemistry system — request a quotation.",
+    keywords: [
+      "piccolo chem",
+      "piccolo chemistry analyzer",
+      "dry chemistry analyzer",
+      "dry chemistry analyzer price",
+      "clinical chemistry analyzers",
+    ],
   },
   "ams-sat450": {
     title: "AMS SAT 450 chemistry analyzer in Kenya",
@@ -98,7 +123,7 @@ const RANKED_PRODUCT_SEO: Record<string, { title: string; description: string; k
     title: "Liasys chemistry analyzer in Kenya",
     description:
       "AMS Liasys chemistry analyzer from Microvision Enterprises Ltd. Laboratory equipment suppliers in Nairobi, Kenya.",
-    keywords: ["liasys chemistry analyzer", "liasys", "ams liasys"],
+    keywords: ["liasys", "liasys chemistry analyzer", "ams liasys", "ams chemistry"],
   },
   "spotchem-d-concept": {
     title: "Spotchem D-Concept dry chemistry analyzer in Kenya",
@@ -118,11 +143,23 @@ const RANKED_PRODUCT_SEO: Record<string, { title: string; description: string; k
       "Spotchem EL electrolyte analyser from Microvision Enterprises Ltd in Kenya. Ask sales for a quotation.",
     keywords: ["spotchem el", "electrolyte analyzer", "electrolytes analyzer"],
   },
+  hypocount: {
+    title: "Hypocount blood glucose meter in Kenya",
+    description:
+      "Hypocount glucose and blood sugar machine from Microvision Enterprises Ltd in Kenya. Request a quotation for the meter and strips.",
+    keywords: [
+      "hypocount",
+      "blood sugar machine",
+      "blood sugar machine price in Kenya",
+      "diabetes machine price in Kenya",
+      "rbs machine price in Kenya",
+    ],
+  },
   "hb-meter": {
     title: "HB meter and haemoglobin machine in Kenya",
     description:
-      "HB meter and haemoglobin test machine from Microvision Enterprises Ltd in Kenya. Request current pricing on a quotation.",
-    keywords: ["hb machine price in Kenya", "hb meter", "haemoglobin meter", "hemoglobin meter", "portable hemoglobin meter"],
+      "HB meter, HB machines and haemoglobin test machine from Microvision Enterprises Ltd in Kenya. Request current pricing on a quotation.",
+    keywords: ["hb meter", "hb meters", "hb machines", "hb machine price in Kenya", "haemoglobin meter", "hemoglobin meter"],
   },
   "fastep-hb-meter": {
     title: "Fastep HB meter in Kenya",
@@ -133,50 +170,72 @@ const RANKED_PRODUCT_SEO: Record<string, { title: string; description: string; k
   "blood-sugar-machine": {
     title: "Blood sugar machine in Kenya",
     description:
-      "Blood sugar and glucose monitoring devices supplied by Microvision Enterprises Ltd in Kenya. Request a quote.",
-    keywords: ["sugar machine", "blood sugar machine", "glucometer Kenya", "blood glucose machine"],
+      "Blood sugar machine and diabetes check machine from Microvision Enterprises Ltd in Kenya. Quote on request. Hypocount is listed separately.",
+    keywords: [
+      "hypocount",
+      "blood sugar machine",
+      "blood sugar machine price in Kenya",
+      "sugar machine price",
+      "diabetes machine price in Kenya",
+      "rbs machine price in Kenya",
+      "blood glucose machine",
+    ],
   },
   "blood-glucose-meter-bioland": {
     title: "Bioland glucometer in Kenya",
     description:
-      "Bioland blood glucose monitor from Microvision Enterprises Ltd in Kenya. Request a quotation for the meter and strips.",
-    keywords: ["bioland glucometer", "bioland blood glucose monitor", "bioland glucose meter", "digital glucometer Kenya"],
+      "Bioland glucometer and blood glucose monitor from Microvision Enterprises Ltd in Kenya. Request a quotation for the meter and Bioland strips.",
+    keywords: [
+      "bioland glucometer",
+      "bioland strip",
+      "bioland blood glucose monitor",
+      "glucose meter",
+      "glucose monitor",
+      "blood glucose monitor for sale",
+    ],
   },
   "mythic-18": {
     title: "Mythic 18 hematology analyzer in Kenya",
     description:
       "Mythic 18 hematology analyzer from Microvision Enterprises Ltd. Full haemogram equipment for laboratories in Kenya.",
-    keywords: ["mythic 18 hematology analyzer", "mythic 18", "hematology analyzer Kenya"],
+    keywords: ["mythic 18", "mythic 18 hematology analyzer", "mythic hematology analyzer"],
   },
   "mythic-60": {
     title: "Mythic 60 hematology analyzer in Kenya",
     description:
       "Mythic 60 hematology analyzer supplied by Microvision Enterprises Ltd in Kenya. Request a quotation.",
-    keywords: ["mythic 60 hematology analyzer", "mythic 60"],
+    keywords: ["mythic 60", "mythic 60 hematology analyzer", "mythic hematology analyzer"],
   },
   "mythic-70": {
     title: "Mythic 70 hematology analyzer in Kenya",
     description:
-      "Mythic 70 hematology analyzer from Microvision Enterprises Ltd in Kenya.",
-    keywords: ["mythic 70", "mythic 70 hematology analyzer"],
+      "Mythic 70 hematology analyzer from Microvision Enterprises Ltd in Kenya. Request a quotation.",
+    keywords: ["mythic 70", "mythic 70 hematology analyzer", "mythic hematology analyzer"],
   },
   "mythic-3crp": {
     title: "Mythic 3CRP hematology analyzer in Kenya",
     description:
-      "Mythic 3CRP hematology analyzer listed by Microvision Enterprises Ltd in Kenya.",
-    keywords: ["mythic 3crp", "hematology analyzers"],
+      "Mythic 3CRP hematology analyzer listed by Microvision Enterprises Ltd in Kenya. Request a quotation.",
+    keywords: ["mythic 3crp", "mythic hematology analyzer", "hematology analyzers"],
   },
   "coag-4d": {
     title: "COAG 4D coagulometer in Kenya",
     description:
       "COAG 4D coagulation analyzer from Microvision Enterprises Ltd in Kenya. Request a quotation.",
-    keywords: ["coag 4d", "coagulometer", "coagulation analyzers"],
+    keywords: ["coag 4d", "coag", "coag machines", "coag analyzers", "coagulometer", "coagulation analyzer price"],
   },
   eaglenos: {
     title: "Eaglenos electrolyte analyzer in Kenya",
     description:
       "Eaglenos electrolyte analyzer from Microvision Enterprises Ltd, laboratory equipment suppliers in Kenya.",
-    keywords: ["eaglenos", "eaglenos electrolyte analyzer", "electrolyte analyzer Kenya"],
+    keywords: [
+      "eaglenos",
+      "eaglenos en102",
+      "eaglenos creatinine",
+      "eaglenos electrolyte analyzer",
+      "electrolyte analyzer",
+      "electrolyte test machine price",
+    ],
   },
   "eagnos-blood-gas-analyzer": {
     title: "Eaglenos blood gas analyzer in Kenya",
@@ -188,19 +247,25 @@ const RANKED_PRODUCT_SEO: Record<string, { title: string; description: string; k
     title: "Fluorecare analyzer in Kenya",
     description:
       "Fluorecare immunofluorescence analyzer from Microvision Enterprises Ltd in Kenya.",
-    keywords: ["fluorecare", "fluorecare machine", "fluorecare analyzer"],
+    keywords: ["fluorecare", "fluorocare", "fluorecare machine", "fluorecare analyzer"],
   },
   "iflash-1800": {
     title: "iFlash 1800 immunoassay analyzer in Kenya",
     description:
       "iFlash 1800 chemiluminescence immunoassay analyzer from Microvision Enterprises Ltd in Kenya.",
-    keywords: ["iflash 1800", "iflash 1800 price", "iflash 1800 chemiluminescence immunoassay analyzer"],
+    keywords: [
+      "iflash 1800",
+      "yhlo iflash 1800 price",
+      "iflash 1800 chemiluminescence immunoassay analyzer",
+      "chemiluminescence analyzer",
+      "fully automated chemiluminescence analyzer",
+    ],
   },
   iflash1200: {
     title: "iFlash 1200 immunoassay analyzer in Kenya",
     description:
       "iFlash 1200 immunoassay analyzer supplied by Microvision Enterprises Ltd in Kenya.",
-    keywords: ["iflash 1200", "iflash1200"],
+    keywords: ["iflash 1200", "iflash1200", "yhlo iflash 1200", "yhlo iflash 1200 price"],
   },
   "mx21i-microscope": {
     title: "Magnus MX21i microscope in Kenya",
@@ -218,13 +283,20 @@ const RANKED_PRODUCT_SEO: Record<string, { title: string; description: string; k
     title: "Magnus Icon microscope in Kenya",
     description:
       "Magnus Icon microscope listed by Microvision Enterprises Ltd in Kenya.",
-    keywords: ["magnus icon", "magnus microscope"],
+    keywords: ["magnus icon", "mikroskop magnus", "magnus microscope"],
   },
   "dus-60": {
     title: "DUS 60 ultrasound machine in Kenya",
     description:
       "DUS 60 ultrasound machine from Microvision Enterprises Ltd in Kenya. Probe options confirmed on quotation.",
-    keywords: ["dus 60", "dus 60 ultrasound", "ultrasound machine price in Kenya"],
+    keywords: [
+      "dus 60",
+      "ultrasound machine price",
+      "ultrasound machine for sale",
+      "buy ultrasound machine",
+      "ultrasound equipment for sale",
+      "machine for ultrasound",
+    ],
   },
   "edan-ax3": {
     title: "Edan ultrasound machine in Kenya",
@@ -236,7 +308,7 @@ const RANKED_PRODUCT_SEO: Record<string, { title: string; description: string; k
     title: "Aution 11 urine analyzer in Kenya",
     description:
       "Aution 11 urinalysis analyzer from Microvision Enterprises Ltd in Kenya.",
-    keywords: ["aution 11", "aution eleven", "urine analyzer Kenya"],
+    keywords: ["aution", "aution 11", "aution eleven", "urine analyzer Kenya"],
   },
   "arkray-glucocard": {
     title: "Arkray Glucocard in Kenya",
@@ -254,7 +326,7 @@ const RANKED_PRODUCT_SEO: Record<string, { title: string; description: string; k
     title: "Qlabs coagulation analyzer in Kenya",
     description:
       "Qlabs coagulation analyzer from Microvision Enterprises Ltd in Kenya.",
-    keywords: ["qlabs", "qlabs q3", "coagulation analyzers"],
+    keywords: ["qlabs", "qlabs q3", "qlabs fib", "qlabs 2000", "coagulation analyzers"],
   },
   "qlabs-3-pro": {
     title: "Qlabs Q3 Pro coagulation analyzer in Kenya",
@@ -266,7 +338,13 @@ const RANKED_PRODUCT_SEO: Record<string, { title: string; description: string; k
     title: "Mythic 22 AL hematology analyzer in Kenya",
     description:
       "Mythic 22 AL analyzer from Microvision Enterprises Ltd in Kenya.",
-    keywords: ["mythic 22 al", "mythic hematology analyzer"],
+    keywords: ["mythic 22 al", "mythic 22 hematology analyzer", "mythic hematology analyzer"],
+  },
+  "lia-labo": {
+    title: "Laboratory centrifuge in Kenya",
+    description:
+      "Laboratory centrifuge from Microvision Enterprises Ltd, centrifuge suppliers in Kenya. Request a quotation.",
+    keywords: ["centrifuge supplier", "centrifuge machine price in Kenya", "afi centrifuge", "laboratory centrifuges"],
   },
 }
 

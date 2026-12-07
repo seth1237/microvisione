@@ -189,7 +189,7 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
   'chemistry-analyzers': {
     title: 'Chemistry analyzers in Kenya',
     description:
-      'Clinical chemistry analyzers in Kenya, including Chem 200, Chem 400, PICCOLO CHEM, SAT 450 and Spotchem dry chemistry systems. Request a quotation from Microvision Enterprises Ltd.',
+      'Clinical chemistry analyzers in Kenya from Microvision Enterprises Ltd: Gesan Chem 200, Chem 400, PICCOLO CHEM, AMS Liasys and Spotchem dry chemistry. Related Gesan Chem 600 and Chem 300 Plus enquiries — request a quotation.',
     h1: 'Chemistry Analyzers',
     lede: 'Clinical chemistry analyzers listed for hospital and laboratory use in Kenya.',
     heading: 'Wet and dry chemistry',
@@ -197,7 +197,7 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
   'hematology-analyzers': {
     title: 'Hematology analyzers in Kenya',
     description:
-      'Hematology analyzers in Kenya, including Mythic 18, Mythic 60 and Mythic 70. Full haemogram equipment from Microvision Enterprises Ltd. Request a quotation.',
+      'Hematology analyzers in Kenya, including Mythic 18, Mythic 60, Mythic 70 and Mythic 3CRP. Full haemogram equipment from Microvision Enterprises Ltd. Request a quotation.',
     h1: 'Hematology Analyzers',
     lede: 'Hematology analyzers listed for laboratories in Kenya.',
     heading: 'Full haemogram systems',
@@ -221,7 +221,7 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
   'blood-glucose-meters': {
     title: 'Glucometers and blood sugar machines in Kenya',
     description:
-      'Bioland glucometers, blood sugar machines and glucose monitors from Microvision Enterprises Ltd in Kenya. Request a quotation.',
+      'Bioland glucometers, Hypocount and blood sugar machines from Microvision Enterprises Ltd in Kenya. Diabetes and RBS machine quotations on request.',
     h1: 'Blood Glucose Meters',
     lede: 'Blood glucose meters listed for clinics and home monitoring in Kenya.',
     heading: 'Glucose meters',
@@ -277,7 +277,7 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
   centrifuges: {
     title: 'Laboratory centrifuges in Kenya',
     description:
-      'Laboratory centrifuges from Microvision Enterprises Ltd, laboratory equipment suppliers in Kenya. Request a quotation.',
+      'Laboratory centrifuges and centrifuge suppliers in Kenya from Microvision Enterprises Ltd. Centrifuge machine quotation on request.',
     h1: 'Centrifuges',
     lede: 'Laboratory centrifuges listed in the catalogue.',
     heading: 'Centrifuges',

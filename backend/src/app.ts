@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { ADMIN_COOKIE, CUSTOMER_COOKIE, adminCookieOptions, authenticateAdmin, createAdminSessionValue, createCustomerSessionValue, customerCookieOptions, parseAdminSessionValue, parseCustomerSessionValue } from '../../lib/platform/auth-core'
 import { slugifyName } from '../../lib/platform/catalog'
 import { createCatalogCategory, createCatalogProduct, deleteCatalogProduct, getCatalog, getCatalogProduct, getPriceVisibility, importProductsFromCsv, updateCatalogProduct } from '../../lib/platform/catalog-data'
+import { seedMicrovisionCatalogue } from '../../lib/platform/seed-catalogue'
 import { csvIds, type CertificationLogo, type GalleryPhoto, type ManufacturerSubmission } from '../../lib/platform/content'
 import { isOfferLive, parseOfferProductPrices } from '../../lib/platform/offers'
 import { parseSeo } from '../../lib/platform/seo-fields'
@@ -248,6 +249,7 @@ function invalidatePublicCatalog() {
 }
 
 async function loadBootstrap() {
+  await seedMicrovisionCatalogue().catch(() => undefined)
   const catalog = await getCatalog().catch(() => ({ products: [], categories: [] }))
   const [showPrices, jobs, offers] = await Promise.all([
     getPriceVisibility().catch(() => true),
@@ -283,6 +285,7 @@ app.get('/api/site/bootstrap', async (c) => {
 })
 
 app.get('/api/catalog', async (c) => {
+  await seedMicrovisionCatalogue().catch(() => undefined)
   const slug = c.req.query('category') || c.req.query('categoryIds')
   const categoryIds = slug?.split(',').filter(Boolean)
   const catalog = await getCatalog(categoryIds)

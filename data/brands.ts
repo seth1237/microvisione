@@ -27,6 +27,8 @@ export const brands: Brand[] = [
   brand("edan", "Edan"),
   brand("fastep", "Fastep"),
   brand("fluorecare", "Fluorecare"),
+  brand("gesan", "Gesan"),
+  brand("hypocount", "Hypocount"),
   brand("icon", "Icon"),
   brand("iflash", "Iflash"),
   brand("imteg", "IMTEG"),
